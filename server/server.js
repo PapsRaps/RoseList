@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import prisma from './config/database.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -19,6 +20,24 @@ app.get('/api/health', (req, res) => {
             message: 'RoseList API is running!',
         },
     });
+});
+
+app.get('/api/test-db', async (req, res) => {
+    try {
+        await prisma.$connect();
+
+        res.json({
+            success: true,
+            message: 'Successfully connected to PostgreSQL!',
+        });
+    } catch (error) {
+        console.error('Database connection failed:', error);
+
+        res.status(500).json({
+            success: false,
+            message: 'Database connection failed.',
+        });
+    }
 });
 
 app.listen(PORT, () => {

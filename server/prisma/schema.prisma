@@ -6,3 +6,84 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Theme {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum ListType {
+  TODO
+  GENERAL
+  CHECK
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  displayName  String    @map("display_name")
+  email        String
+  passwordHash String    @map("password_hash")
+  deleted      Boolean   @default(false)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  settings UserSettings?
+  lists    List[]
+
+  @@map("users")
+}
+
+model UserSettings {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @unique @map("user_id") @db.Uuid
+  showCreationDates Boolean  @default(false) @map("show_creation_dates")
+  theme             Theme    @default(SYSTEM)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@map("user_settings")
+}
+
+model List {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  name        String
+  description String?
+  type        ListType
+  deleted     Boolean   @default(false)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items Item[]
+
+  @@index([userId])
+  @@map("lists")
+}
+
+model Item {
+  id          String    @id @default(uuid()) @db.Uuid
+  listId      String    @map("list_id") @db.Uuid
+  name        String
+  description String?
+  isCompleted Boolean   @default(false) @map("is_completed")
+  dueDate     DateTime? @map("due_date") @db.Timestamptz(6)
+  priority    Priority?
+  position    Int       @default(0)
+  deleted     Boolean   @default(false)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  list List @relation(fields: [listId], references: [id], onDelete: Restrict)
+
+  @@index([listId])
+  @@map("items")
+}
