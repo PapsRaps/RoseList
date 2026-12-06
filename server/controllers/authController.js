@@ -173,3 +173,58 @@ export const logout = (req, res) => {
         });
     });
 };
+
+export const getCurrentUser = async (req, res) => {
+    try {
+        if (!req.session.userId) {
+            return res.status(401).json({
+                success: false,
+                error: {
+                    code: 'UNAUTHENTICATED',
+                    message: 'You must be logged in to access this resource.',
+                },
+            });
+        }
+
+        const user = await prisma.user.findFirst({
+            where: {
+                id: req.session.userId,
+                deleted: false,
+            },
+            select: {
+                id: true,
+                displayName: true,
+                email: true,
+                settings: true,
+            },
+        });
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                error: {
+                    code: 'UNAUTHENTICATED',
+                    message: 'Your account could not be found.',
+                },
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                user,
+            },
+        });
+
+    } catch (error) {
+        console.error('Get current user error:', error);
+
+        return res.status(500).json({
+            success: false,
+            error: {
+                code: 'SERVER_ERROR',
+                message: 'Something went wrong while retrieving your account.',
+            },
+        });
+    }
+};
