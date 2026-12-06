@@ -148,3 +148,28 @@ export const login = async (req, res) => {
         });
     }
 };
+
+export const logout = (req, res) => {
+    req.session.destroy((error) => {
+        if (error) {
+            console.error('Logout error:', error);
+
+            return res.status(500).json({
+                success: false,
+                error: {
+                    code: 'SERVER_ERROR',
+                    message: 'Something went wrong while logging out.',
+                },
+            });
+        }
+
+        res.clearCookie('connect.sid');
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                message: 'Logged out successfully.',
+            },
+        });
+    });
+};
