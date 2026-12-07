@@ -1,16 +1,20 @@
 import bcrypt from 'bcrypt';
 import prisma from '../config/database.js';
+import { validateDisplayName, validatePassword } from '../utils/validation.js';
 
 export const updateDisplayName = async (req, res) => {
     try {
         const { displayName } = req.body;
 
-        if (typeof displayName !== 'string' || !displayName.trim()) {
+        const displayNameError = validateDisplayName(displayName);
+
+        if (displayNameError) {
             return res.status(400).json({
                 success: false,
                 error: {
                     code: 'VALIDATION_ERROR',
-                    message: 'Please provide a valid display name.',
+                    message: displayNameError,
+                    field: 'displayName',
                 },
             });
         }
@@ -104,15 +108,27 @@ export const updatePassword = async (req, res) => {
 
         if (
             typeof currentPassword !== 'string' ||
-            !currentPassword ||
-            typeof newPassword !== 'string' ||
-            !newPassword
+            currentPassword === '' ||
+            typeof newPassword !== 'string'
         ) {
             return res.status(400).json({
                 success: false,
                 error: {
                     code: 'VALIDATION_ERROR',
                     message: 'Please provide your current password and a new password.',
+                },
+            });
+        }
+
+        const newPasswordError = validatePassword(newPassword);
+
+        if (newPasswordError) {
+            return res.status(400).json({
+                success: false,
+                error: {
+                    code: 'VALIDATION_ERROR',
+                    message: newPasswordError,
+                    field: 'newPassword',
                 },
             });
         }

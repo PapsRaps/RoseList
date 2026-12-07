@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt';
 import prisma from '../config/database.js';
+import { validateDisplayName, validateEmail, validatePassword, } from '../utils/validation.js';
 
 const regenerateSession = (req) => {
     return new Promise((resolve, reject) => {
@@ -19,10 +20,6 @@ const isValidRequestBody = (body) => {
         !Array.isArray(body);
 };
 
-const validateEmail = (email) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-};
-
 export const register = async (req, res) => {
     try {
         if (!isValidRequestBody(req.body)) {
@@ -37,9 +34,9 @@ export const register = async (req, res) => {
 
         const { displayName, email, password, confirmPassword } = req.body;
 
-        const fields = [displayName, email, password, confirmPassword];
-
-        if (!fields.every((field) => typeof field === 'string')) {
+        if (![displayName, email, password, confirmPassword].every(
+            (field) => typeof field === 'string'
+        )) {
             return res.status(400).json({
                 success: false,
                 error: {
@@ -49,12 +46,52 @@ export const register = async (req, res) => {
             });
         }
 
-        if (!fields.every((field) => field.trim() !== '')) {
+        const displayNameError = validateDisplayName(displayName);
+
+        if (displayNameError) {
             return res.status(400).json({
                 success: false,
                 error: {
                     code: 'VALIDATION_ERROR',
-                    message: 'Please fill in all required fields.',
+                    message: displayNameError,
+                    field: 'displayName',
+                },
+            });
+        }
+
+        const emailError = validateEmail(email);
+
+        if (emailError) {
+            return res.status(400).json({
+                success: false,
+                error: {
+                    code: 'VALIDATION_ERROR',
+                    message: emailError,
+                    field: 'email',
+                },
+            });
+        }
+
+        const passwordError = validatePassword(password);
+
+        if (passwordError) {
+            return res.status(400).json({
+                success: false,
+                error: {
+                    code: 'VALIDATION_ERROR',
+                    message: passwordError,
+                    field: 'password',
+                },
+            });
+        }
+
+        if (confirmPassword === '') {
+            return res.status(400).json({
+                success: false,
+                error: {
+                    code: 'VALIDATION_ERROR',
+                    message: 'Please confirm your password.',
+                    field: 'confirmPassword',
                 },
             });
         }
@@ -65,17 +102,7 @@ export const register = async (req, res) => {
                 error: {
                     code: 'VALIDATION_ERROR',
                     message: 'Passwords do not match.',
-                },
-            });
-        }
-
-        if (!validateEmail(email.trim())) {
-            return res.status(400).json({
-                success: false,
-                error: {
-                    code: 'VALIDATION_ERROR',
-                    message: 'Please enter a valid email address.',
-                    field: 'email',
+                    field: 'confirmPassword',
                 },
             });
         }
@@ -166,9 +193,7 @@ export const login = async (req, res) => {
 
         const { email, password, rememberMe = true } = req.body;
 
-        const fields = [email, password];
-
-        if (!fields.every((field) => typeof field === 'string')) {
+        if (typeof email !== 'string' || typeof password !== 'string') {
             return res.status(400).json({
                 success: false,
                 error: {
@@ -178,7 +203,7 @@ export const login = async (req, res) => {
             });
         }
 
-        if (!fields.every((field) => field.trim() !== '')) {
+        if (email.trim() === '' || password === '') {
             return res.status(400).json({
                 success: false,
                 error: {
@@ -188,12 +213,14 @@ export const login = async (req, res) => {
             });
         }
 
-        if (!validateEmail(email.trim())) {
+        const emailError = validateEmail(email);
+
+        if (emailError) {
             return res.status(400).json({
                 success: false,
                 error: {
                     code: 'VALIDATION_ERROR',
-                    message: 'Please enter a valid email address.',
+                    message: emailError,
                     field: 'email',
                 },
             });

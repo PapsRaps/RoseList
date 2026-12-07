@@ -1,33 +1,43 @@
 import prisma from '../config/database.js';
+import { validateListName, validateListDescription } from '../utils/validation.js';
 
 export const createList = async (req, res) => {
     try {
         const { name, description, type } = req.body;
 
-        if (
-            typeof name !== 'string' ||
-            !name.trim() ||
-            !['TODO', 'GENERAL', 'CHECK'].includes(type)
-        ) {
+        const nameError = validateListName(name);
+
+        if (nameError) {
             return res.status(400).json({
                 success: false,
                 error: {
                     code: 'VALIDATION_ERROR',
-                    message: 'Please provide a valid list name and type.',
+                    message: nameError,
+                    field: 'name',
                 },
             });
         }
 
-        if (
-            description !== undefined &&
-            description !== null &&
-            typeof description !== 'string'
-        ) {
+        if (!['TODO', 'GENERAL', 'CHECK'].includes(type)) {
             return res.status(400).json({
                 success: false,
                 error: {
                     code: 'VALIDATION_ERROR',
-                    message: 'Please provide a valid description.',
+                    message: 'Please provide a valid list type.',
+                    field: 'type',
+                },
+            });
+        }
+
+        const descriptionError = validateListDescription(description);
+
+        if (descriptionError) {
+            return res.status(400).json({
+                success: false,
+                error: {
+                    code: 'VALIDATION_ERROR',
+                    message: descriptionError,
+                    field: 'description',
                 },
             });
         }
@@ -164,31 +174,34 @@ export const updateList = async (req, res) => {
             });
         }
 
-        if (
-            name !== undefined &&
-            (typeof name !== 'string' || !name.trim())
-        ) {
-            return res.status(400).json({
-                success: false,
-                error: {
-                    code: 'VALIDATION_ERROR',
-                    message: 'Please provide a valid list name.',
-                },
-            });
+        if (name !== undefined) {
+            const nameError = validateListName(name);
+
+            if (nameError) {
+                return res.status(400).json({
+                    success: false,
+                    error: {
+                        code: 'VALIDATION_ERROR',
+                        message: nameError,
+                        field: 'name',
+                    },
+                });
+            }
         }
 
-        if (
-            description !== undefined &&
-            description !== null &&
-            typeof description !== 'string'
-        ) {
-            return res.status(400).json({
-                success: false,
-                error: {
-                    code: 'VALIDATION_ERROR',
-                    message: 'Please provide a valid description.',
-                },
-            });
+        if (description !== undefined) {
+            const descriptionError = validateListDescription(description);
+
+            if (descriptionError) {
+                return res.status(400).json({
+                    success: false,
+                    error: {
+                        code: 'VALIDATION_ERROR',
+                        message: descriptionError,
+                        field: 'description',
+                    },
+                });
+            }
         }
 
         const existingList = await prisma.list.findFirst({
