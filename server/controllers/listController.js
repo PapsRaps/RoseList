@@ -88,10 +88,19 @@ export const getLists = async (req, res) => {
             },
         });
 
+        const lastAccessedList = lists.find(
+            list => list.id === req.session.lastAccessedListId
+        );
+
+        if (!lastAccessedList) {
+            req.session.lastAccessedListId = null;
+        }
+
         return res.status(200).json({
             success: true,
             data: {
                 lists,
+                lastAccessedListId: lastAccessedList?.id || null,
             },
         });
 
@@ -112,7 +121,6 @@ export const getList = async (req, res) => {
     try {
         const { listId } = req.params;
 
-        // Find the requested list
         const list = await prisma.list.findFirst({
             where: {
                 id: listId,
@@ -128,7 +136,6 @@ export const getList = async (req, res) => {
             },
         });
 
-        // Check if the list exists
         if (!list) {
             return res.status(404).json({
                 success: false,
@@ -138,6 +145,8 @@ export const getList = async (req, res) => {
                 },
             });
         }
+
+        req.session.lastAccessedListId = list.id;
 
         return res.status(200).json({
             success: true,
@@ -298,6 +307,10 @@ export const deleteList = async (req, res) => {
                 deletedAt: new Date(),
             },
         });
+
+        if (req.session.lastAccessedListId === listId) {
+            req.session.lastAccessedListId = null;
+        }
 
         return res.status(200).json({
             success: true,
