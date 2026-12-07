@@ -8,10 +8,13 @@ const sessionMiddleware = session({
     store: new PgSession({
         conString: process.env.DATABASE_URL,
         createTableIfMissing: true,
+        ttl: 7 * 24 * 60 * 60,
+        pruneSessionInterval: 60 * 15,
     }),
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
+    rolling: true,
     cookie: {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',

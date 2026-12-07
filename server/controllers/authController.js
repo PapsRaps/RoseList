@@ -121,7 +121,7 @@ export const register = async (req, res) => {
         await regenerateSession(req);
 
         req.session.userId = user.id;
-        req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
+        req.session.cookie.maxAge = null;
 
         return res.status(201).json({
             success: true,
@@ -233,7 +233,7 @@ export const login = async (req, res) => {
         await regenerateSession(req);
 
         req.session.userId = user.id;
-        req.session.cookie.maxAge = rememberMe ? 30 * 24 * 60 * 60 * 1000 : null;
+        req.session.cookie.maxAge = rememberMe ? 7 * 24 * 60 * 60 * 1000 : null;
 
         const { passwordHash, ...safeUser } = user;
 
