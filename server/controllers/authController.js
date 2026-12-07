@@ -1,11 +1,55 @@
 import bcrypt from 'bcrypt';
 import prisma from '../config/database.js';
 
+const regenerateSession = (req) => {
+    return new Promise((resolve, reject) => {
+        req.session.regenerate((error) => {
+            if (error) {
+                reject(error);
+            } else {
+                resolve();
+            }
+        });
+    });
+};
+
+const isValidRequestBody = (body) => {
+    return body !== null &&
+        typeof body === 'object' &&
+        !Array.isArray(body);
+};
+
+const validateEmail = (email) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+};
+
 export const register = async (req, res) => {
     try {
+        if (!isValidRequestBody(req.body)) {
+            return res.status(400).json({
+                success: false,
+                error: {
+                    code: 'VALIDATION_ERROR',
+                    message: 'Invalid request body.',
+                },
+            });
+        }
+
         const { displayName, email, password, confirmPassword } = req.body;
 
-        if (!displayName || !email || !password || !confirmPassword) {
+        const fields = [displayName, email, password, confirmPassword];
+
+        if (!fields.every((field) => typeof field === 'string')) {
+            return res.status(400).json({
+                success: false,
+                error: {
+                    code: 'VALIDATION_ERROR',
+                    message: 'All registration fields must be text values.',
+                },
+            });
+        }
+
+        if (!fields.every((field) => field.trim() !== '')) {
             return res.status(400).json({
                 success: false,
                 error: {
@@ -21,6 +65,17 @@ export const register = async (req, res) => {
                 error: {
                     code: 'VALIDATION_ERROR',
                     message: 'Passwords do not match.',
+                },
+            });
+        }
+
+        if (!validateEmail(email.trim())) {
+            return res.status(400).json({
+                success: false,
+                error: {
+                    code: 'VALIDATION_ERROR',
+                    message: 'Please enter a valid email address.',
+                    field: 'email',
                 },
             });
         }
@@ -63,6 +118,8 @@ export const register = async (req, res) => {
             },
         });
 
+        await regenerateSession(req);
+
         req.session.userId = user.id;
         req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
 
@@ -75,7 +132,15 @@ export const register = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Registration error:', error);
+        if (error.code === 'P2002') {
+            return res.status(409).json({
+                success: false,
+                error: {
+                    code: 'EMAIL_ALREADY_EXISTS',
+                    message: 'An account with this email already exists.',
+                },
+            });
+        }
 
         return res.status(500).json({
             success: false,
@@ -89,14 +154,58 @@ export const register = async (req, res) => {
 
 export const login = async (req, res) => {
     try {
+        if (!isValidRequestBody(req.body)) {
+            return res.status(400).json({
+                success: false,
+                error: {
+                    code: 'VALIDATION_ERROR',
+                    message: 'Invalid request body.',
+                },
+            });
+        }
+
         const { email, password, rememberMe = true } = req.body;
 
-        if (!email || !password) {
+        const fields = [email, password];
+
+        if (!fields.every((field) => typeof field === 'string')) {
+            return res.status(400).json({
+                success: false,
+                error: {
+                    code: 'VALIDATION_ERROR',
+                    message: 'Email and password must be text values.',
+                },
+            });
+        }
+
+        if (!fields.every((field) => field.trim() !== '')) {
             return res.status(400).json({
                 success: false,
                 error: {
                     code: 'VALIDATION_ERROR',
                     message: 'Email and password are required.',
+                },
+            });
+        }
+
+        if (!validateEmail(email.trim())) {
+            return res.status(400).json({
+                success: false,
+                error: {
+                    code: 'VALIDATION_ERROR',
+                    message: 'Please enter a valid email address.',
+                    field: 'email',
+                },
+            });
+        }
+
+        if (typeof rememberMe !== 'boolean') {
+            return res.status(400).json({
+                success: false,
+                error: {
+                    code: 'VALIDATION_ERROR',
+                    message: 'Remember Me must be a boolean value.',
+                    field: 'rememberMe',
                 },
             });
         }
@@ -121,10 +230,10 @@ export const login = async (req, res) => {
             });
         }
 
+        await regenerateSession(req);
+
         req.session.userId = user.id;
-        req.session.cookie.maxAge = rememberMe
-            ? 30 * 24 * 60 * 60 * 1000
-            : null;
+        req.session.cookie.maxAge = rememberMe ? 30 * 24 * 60 * 60 * 1000 : null;
 
         const { passwordHash, ...safeUser } = user;
 
