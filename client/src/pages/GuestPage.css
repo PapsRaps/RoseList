@@ -1,0 +1,42 @@
+.rl-header-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.rl-brand-title {
+  font-family: var(--font-headline);
+  font-size: var(--text-headline-sm);
+  line-height: var(--leading-headline-sm);
+  font-weight: 600;
+  color: var(--color-on-surface);
+}
+
+.rl-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+.rl-promo-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border-radius: var(--radius-default);
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline-variant);
+}
+
+.rl-promo-card__body {
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+  color: var(--color-on-surface-variant);
+  text-wrap: pretty;
+}
+
+.rl-promo-card__action {
+  padding-top: var(--space-xs);
+}

@@ -1,0 +1,44 @@
+rl-guest-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+}
+
+.rl-page-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.rl-workspace-main {
+  flex: 1;
+  padding: var(--space-lg) var(--space-md);
+}
+
+.rl-workspace-container {
+  width: 100%;
+  max-width: 768px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+@media (min-width: 640px) {
+  .rl-page-header {
+    padding: var(--space-md) var(--space-xl);
+  }
+
+  .rl-workspace-main {
+    padding: var(--space-xl);
+  }
+}

@@ -1,0 +1,64 @@
+.rl-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  background-color: var(--color-backdrop);
+}
+
+.rl-modal-panel {
+  width: 100%;
+  background-color: var(--color-surface-container-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+}
+
+.rl-modal-panel--sm {
+  max-width: 384px;
+}
+
+.rl-modal-panel--md {
+  max-width: 448px;
+}
+
+.rl-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.rl-modal-title {
+  font-family: var(--font-headline);
+  font-size: var(--text-headline-sm);
+  line-height: var(--leading-headline-sm);
+  font-weight: 600;
+  color: var(--color-on-surface);
+}
+
+.rl-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xs);
+  border: none;
+  border-radius: var(--radius-default);
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  flex-shrink: 0;
+  transition:
+    background-color var(--duration-state) var(--ease-state),
+    color var(--duration-state) var(--ease-state);
+}
+
+.rl-modal-close:hover {
+  color: var(--color-on-surface);
+  background-color: var(--color-surface-container);
+}

@@ -1,9 +1,7 @@
+import GuestPage from './pages/GuestPage.jsx';
+
 function App() {
-    return (
-        <div>
-            <h1>RoseList</h1>
-            <p>Frontend setup in progress.</p>
-        </div>
-    );
+    return <GuestPage />;
 }
+
 export default App;

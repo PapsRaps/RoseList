@@ -1,29 +1,21 @@
 .rl-strike-text {
-  position: relative;
-  display: inline-block;
-  transition: color 300ms ease;
+  display: inline;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 54%;
+  background-size: 0% 1.5px;
+  transition: color 300ms ease,
+    background-size 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.rl-strike-text::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 52%;
-  height: 1.5px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
+[data-checked="true"] .rl-strike-text {
+  background-size: 100% 1.5px;
 }
 
-.rl-is-completed .rl-strike-text {
-  color: var(--color-on-surface-variant);
-}
-
-.rl-is-completed .rl-strike-text::after {
-  transform: scaleX(1);
+@media (prefers-reduced-motion: reduce) {
+  .rl-strike-text {
+    transition: none;
+  }
 }
 
 .rl-odo-wrap {
@@ -131,4 +123,67 @@
 
 .rl-group-toggle[aria-expanded="false"] .rl-group-chevron {
   transform: rotate(-90deg);
+}
+
+
+
+@keyframes rl-gentle-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+  85% {
+    transform: translateX(1px);
+  }
+}
+
+.rl-field--error .rl-input {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 1px var(--color-error);
+  animation: rl-gentle-shake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes rl-error-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rl-field__error {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  color: var(--color-error);
+  animation: rl-error-enter 200ms ease both;
+}
+
+.rl-field--error .rl-field__error {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-field--error .rl-input {
+    animation: none;
+  }
+
+  .rl-field__error {
+    transition: opacity 120ms ease;
+    transform: none;
+  }
 }

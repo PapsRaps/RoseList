@@ -1,0 +1,38 @@
+.rl-delete-modal__copy {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  line-height: 1.5;
+  color: var(--color-on-surface-variant);
+}
+
+.rl-delete-modal__name {
+  font-weight: 500;
+  color: var(--color-on-surface);
+  word-break: break-word;
+}
+
+.rl-delete-modal__confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-sm) var(--space-md);
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: var(--color-error);
+  color: var(--color-on-error);
+  font-family: var(--font-label);
+  font-size: var(--text-label-lg);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity var(--duration-fast) ease;
+}
+
+.rl-delete-modal__confirm:hover {
+  opacity: 0.9;
+}
+
+.rl-delete-modal__confirm:focus-visible {
+  outline: 2px solid var(--color-error);
+  outline-offset: 2px;
+}

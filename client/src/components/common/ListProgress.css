@@ -1,0 +1,80 @@
+.rl-list-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-top: var(--space-xs);
+}
+
+.rl-list-progress__empty {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  color: var(--color-on-surface-variant);
+}
+
+.rl-list-progress__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.rl-list-progress__label,
+.rl-list-progress__percent {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.rl-list-progress__label {
+  color: var(--color-on-surface-variant);
+}
+
+.rl-list-progress__percent {
+  color: var(--color-primary);
+}
+
+.rl-list-progress__track {
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: var(--color-surface-container-high);
+  overflow: hidden;
+}
+
+.rl-list-progress__fill {
+  height: 100%;
+  border-radius: 9999px;
+  background-color: var(--color-primary);
+  transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rl-odo-wrap {
+  display: inline-flex;
+  align-items: center;
+  height: 1.35em;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.rl-odo-col {
+  display: inline-flex;
+  flex-direction: column;
+  height: 1.35em;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rl-odo-col span {
+  display: block;
+  height: 1.35em;
+  line-height: 1.35em;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-list-progress__fill,
+  .rl-odo-col {
+    transition: none;
+  }
+}
