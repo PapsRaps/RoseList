@@ -82,7 +82,7 @@ export default function LoginModal({ isOpen, onClose, onSwitchToSignup, onSubmit
             >
                 <div className="rl-auth-form__body">
                 <p className="rl-auth-form__subtitle">
-                    Access your synced lists across devices.
+                    Mag Log In ka na Bosseng.
                 </p>
 
                 <div className={`rl-field ${errors.email ? 'rl-field--error' : ''}`}>

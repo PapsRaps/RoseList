@@ -96,7 +96,7 @@ export default function RegistrationModal({ isOpen, onClose, onSwitchToLogin, on
             >
                 <div className="rl-auth-form__body">
                 <p className="rl-auth-form__subtitle">
-                    Organize To-do, General, and Check Lists in one place.
+                    Gawa ka na account Bosseng.
                 </p>
 
                 <div className={`rl-field ${errors.displayName ? 'rl-field--error' : ''}`}>

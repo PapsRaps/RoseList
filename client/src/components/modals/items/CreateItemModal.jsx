@@ -114,11 +114,7 @@ export default function CreateItemModal({
             <input
               id="create-item-name"
               type="text"
-              placeholder={
-                isTodo
-                  ? 'e.g., Audit responsive breakpoints'
-                  : 'e.g., Pack passport and chargers'
-              }
+              placeholder="Add list name..."
               className="rl-input"
               value={name}
               onChange={(e) =>

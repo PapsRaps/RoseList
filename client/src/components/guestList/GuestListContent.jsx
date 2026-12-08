@@ -109,10 +109,10 @@ export default function GuestListContent() {
         <div className="rl-list-header">
             <div className="rl-list-header__text">
             <h1 id="guest-list-title" className="rl-editorial-title">
-                My Checklist
+                Malupitang Listahan
             </h1>
             <p className="rl-lead-text">
-                Saved locally in this browser. Check items off as you go.
+                Maglista ka na. Saved locally.
             </p>
             </div>
 
@@ -167,15 +167,15 @@ export default function GuestListContent() {
             </div>
 
             <div className="rl-empty-card__copy">
-                <h2 className="rl-section-heading">Your guest checklist is empty</h2>
+                <h2 className="rl-section-heading">Your list is empty</h2>
                 <p className="rl-empty-card__desc">
-                Add your first item to get started. Everything stays saved in this browser.
+                    Add your first item to get started.
                 </p>
             </div>
 
             <Button
                 variant="secondary"
-                label="Add first item"
+                label="Add item"
                 icon="add"
                 iconSize={16}
                 onClick={() => setIsCreateModalOpen(true)}

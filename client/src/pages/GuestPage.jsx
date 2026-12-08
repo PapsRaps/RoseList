@@ -31,10 +31,10 @@ export default function GuestPage({ onOpenLogin, onOpenSignup }) {
 
         <aside className="rl-promo-card" aria-label="About RoseList">
             <h2 className="rl-section-heading">
-            Organize your day, no account needed.
+            Organize your list.
             </h2>
             <p className="rl-promo-card__body">
-            Your guest checklist saves automatically in this browser. Create a free account anytime to organize separate To-do, General, and Check lists with due dates, priorities, and cloud sync.
+            Your checklist saves automatically in this browser. Create a free account anytime to organize separate To-do, General, and Check lists with due dates, priorities, and cloud sync.
             </p>
             <div className="rl-promo-card__action">
             <Button
