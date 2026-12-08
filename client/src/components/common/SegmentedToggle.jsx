@@ -8,7 +8,7 @@ export default function SegmentedToggle({
   className = '',
 }) {
   const [internalIndex, setInternalIndex] = useState(0);
-  const [pillStyle, setPillStyle] = useState({
+  const [indicatorStyle, setIndicatorStyle] = useState({
     width: 0,
     transform: 'translateX(0px)',
   });
@@ -23,19 +23,24 @@ export default function SegmentedToggle({
       : internalIndex;
 
   useLayoutEffect(() => {
-    const updatePill = () => {
+    const updateIndicator = () => {
       const activeBtn = tabRefs.current[resolvedIndex];
       if (!activeBtn) return;
 
-      setPillStyle({
+      setIndicatorStyle({
         width: activeBtn.offsetWidth,
         transform: `translateX(${activeBtn.offsetLeft}px)`,
       });
     };
 
-    updatePill();
-    window.addEventListener('resize', updatePill);
-    return () => window.removeEventListener('resize', updatePill);
+    updateIndicator();
+    window.addEventListener('resize', updateIndicator);
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(updateIndicator);
+    }
+
+    return () => window.removeEventListener('resize', updateIndicator);
   }, [resolvedIndex, options]);
 
   return (
@@ -45,8 +50,13 @@ export default function SegmentedToggle({
       className={`rl-segmented ${className}`.trim()}
     >
       <span
-        className="rl-segmented__pill"
-        style={pillStyle}
+        className="rl-segmented__thumb"
+        style={indicatorStyle}
+        aria-hidden="true"
+      />
+      <span
+        className="rl-segmented__accent"
+        style={indicatorStyle}
         aria-hidden="true"
       />
 
