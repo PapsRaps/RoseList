@@ -30,7 +30,7 @@ rl-guest-layout {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: calc(var(--space-lg) + 30px);
 }
 
 @media (min-width: 640px) {

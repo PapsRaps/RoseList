@@ -4,46 +4,93 @@ import Button from '../components/common/Button';
 import './GuestPage.css';
 
 export default function GuestPage({ onOpenLogin, onOpenSignup }) {
-    const headerContent = (
-        <>
-        <div className="rl-header-brand">
-            <span className="rl-brand-title">RoseList</span>
+  const headerContent = (
+    <>
+      <div className="rl-header-brand">
+        <span className="rl-brand-title">RoseList</span>
+      </div>
+
+      <nav className="rl-header-actions" aria-label="Account access">
+        <Button
+          variant="secondary"
+          label="Log in"
+          onClick={onOpenLogin}
+        />
+        <Button
+          variant="primary"
+          label="Sign up for free"
+          onClick={onOpenSignup}
+        />
+      </nav>
+    </>
+  );
+
+  return (
+    <GuestLayout header={headerContent}>
+      <GuestListContent />
+
+      <aside className="rl-promo-card" aria-label="About RoseList">
+        <div className="rl-promo-card__content">
+          <h2 className="rl-section-heading">
+            Organize your day, no account needed.
+          </h2>
+          <p className="rl-promo-card__body">
+            Create a free account anytime to organize separate To-do, General, and Check lists with due dates, priorities, and cloud sync.
+          </p>
+          <div className="rl-promo-card__actions">
+            <Button
+              variant="primary"
+              label="Create a free account"
+              onClick={onOpenSignup}
+            />
+            <button
+              type="button"
+              className="rl-promo-card__login"
+              onClick={onOpenLogin}
+            >
+              Log in
+            </button>
+          </div>
         </div>
 
-        <nav className="rl-header-actions" aria-label="Account access">
-            <Button
-            variant="secondary"
-            label="Log in"
-            onClick={onOpenLogin}
-            />
-            <Button
-            variant="primary"
-            label="Sign up for free"
-            onClick={onOpenSignup}
-            />
-        </nav>
-        </>
-    );
+        <div className="rl-promo-preview" aria-hidden="true">
+          <div className="rl-promo-preview__header">
+            <span>My Lists</span>
+          </div>
 
-    return (
-        <GuestLayout header={headerContent}>
-        <GuestListContent />
-
-        <aside className="rl-promo-card" aria-label="About RoseList">
-            <h2 className="rl-section-heading">
-            Organize your list.
-            </h2>
-            <p className="rl-promo-card__body">
-            Your checklist saves automatically in this browser. Create a free account anytime to organize separate To-do, General, and Check lists with due dates, priorities, and cloud sync.
-            </p>
-            <div className="rl-promo-card__action">
-            <Button
-                variant="secondary"
-                label="Create a free account"
-                onClick={onOpenSignup}
-            />
+          <div className="rl-promo-preview__row rl-promo-preview__row--active">
+            <div className="rl-promo-preview__label">
+              <span className="material-symbols-outlined rl-promo-preview__icon rl-promo-preview__icon--primary">
+                check_box
+              </span>
+              <span className="rl-promo-preview__name rl-promo-preview__name--active">
+                To-do List
+              </span>
             </div>
-        </aside>
-        </GuestLayout>
-    );
+            <span className="rl-promo-preview__badge">Due Today</span>
+          </div>
+
+          <div className="rl-promo-preview__row">
+            <div className="rl-promo-preview__label">
+              <span className="material-symbols-outlined rl-promo-preview__icon">
+                format_list_bulleted
+              </span>
+              <span className="rl-promo-preview__name">General List</span>
+            </div>
+            <span className="rl-promo-preview__meta">Notes</span>
+          </div>
+
+          <div className="rl-promo-preview__row">
+            <div className="rl-promo-preview__label">
+              <span className="material-symbols-outlined rl-promo-preview__icon">
+                checklist
+              </span>
+              <span className="rl-promo-preview__name">Check List</span>
+            </div>
+            <span className="rl-promo-preview__meta">3/5</span>
+          </div>
+        </div>
+      </aside>
+    </GuestLayout>
+  );
 }
