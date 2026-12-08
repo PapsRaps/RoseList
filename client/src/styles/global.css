@@ -1,0 +1,86 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1, h2, h3, h4, p, ul, ol {
+  margin: 0;
+}
+
+ul, ol {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.rl-font-editorial {
+  font-family: var(--font-editorial);
+  letter-spacing: -0.02em;
+}
+
+.rl-font-headline {
+  font-family: var(--font-headline);
+}
+
+.rl-font-mono {
+  font-family: var(--font-mono);
+}
+
+.rl-rosette-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-outline-variant);
+}
+
+.rl-rosette-divider::before,
+.rl-rosette-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--color-outline-variant);
+}
+
+.rl-rosette-divider__icon {
+  color: color-mix(in srgb, var(--color-primary) 65%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
