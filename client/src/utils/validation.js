@@ -51,6 +51,67 @@ export const validateDueDate = (value) => {
   return null;
 };
 
+export const validateDisplayName = (value) => {
+    if (typeof value !== 'string') {
+        return 'Display name is required.';
+    }
+
+    const name = value.trim();
+    const length = countCharacters(name);
+
+    if (length < 1 || length > 32) {
+        return 'Display name must be between 1 and 32 characters.';
+    }
+
+    return null;
+};
+
+export const validateEmail = (value) => {
+    if (typeof value !== 'string') {
+        return 'Email address is required.';
+    }
+
+    const email = value.trim();
+
+    if (email.length > 254) {
+        return 'Email address must not exceed 254 characters.';
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(email)) {
+        return 'Please enter a valid email address.';
+    }
+
+    return null;
+};
+
+export const validatePassword = (value) => {
+    if (typeof value !== 'string') {
+        return 'Password is required.';
+    }
+
+    const length = countCharacters(value);
+
+    if (length < 6 || length > 128) {
+        return 'Password must be between 6 and 128 characters.';
+    }
+
+    return null;
+};
+
+export const validateConfirmPassword = (password, confirmPassword) => {
+    if (typeof confirmPassword !== 'string' || confirmPassword === '') {
+        return 'Please confirm your password.';
+    }
+
+    if (password !== confirmPassword) {
+        return 'Passwords do not match.';
+    }
+
+    return null;
+};
+
 export const createValidationError = (message, field) => {
   if (!message) return null;
 

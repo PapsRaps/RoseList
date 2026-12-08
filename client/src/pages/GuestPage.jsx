@@ -3,15 +3,7 @@ import GuestListContent from '../components/guestList/GuestListContent';
 import Button from '../components/common/Button';
 import './GuestPage.css';
 
-export default function GuestPage() {
-    const handleOpenLogin = () => {
-        // LoginModal
-    };
-
-    const handleOpenSignup = () => {
-        // Signup Modal
-    };
-
+export default function GuestPage({ onOpenLogin, onOpenSignup }) {
     const headerContent = (
         <>
         <div className="rl-header-brand">
@@ -22,12 +14,12 @@ export default function GuestPage() {
             <Button
             variant="secondary"
             label="Log in"
-            onClick={handleOpenLogin}
+            onClick={onOpenLogin}
             />
             <Button
             variant="primary"
             label="Sign up for free"
-            onClick={handleOpenSignup}
+            onClick={onOpenSignup}
             />
         </nav>
         </>
@@ -48,7 +40,7 @@ export default function GuestPage() {
             <Button
                 variant="secondary"
                 label="Create a free account"
-                onClick={handleOpenSignup}
+                onClick={onOpenSignup}
             />
             </div>
         </aside>
