@@ -1,0 +1,151 @@
+@keyframes rl-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rl-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes rl-progress-glide {
+  0% {
+    transform: translateX(-100%);
+  }
+  55% {
+    transform: translateX(115%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.rl-loading-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl) var(--space-lg);
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+}
+
+.rl-loading-page__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-lg);
+  width: 100%;
+  max-width: 20rem;
+}
+
+.rl-loading-page__medallion {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rl-loading-page__orbit-svg {
+  position: absolute;
+  inset: 0;
+  width: 80px;
+  height: 80px;
+}
+
+.rl-loading-page__orbit-track {
+  stroke: var(--color-outline-variant);
+}
+
+.rl-loading-page__orbit-arc {
+  stroke: var(--color-primary);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rl-orbit 1.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.rl-loading-page__badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline-variant);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: rl-breathe 2.6s ease-in-out infinite;
+}
+
+.rl-loading-page__logo {
+  width: 28px;
+  height: 28px;
+}
+
+.rl-loading-page__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.rl-loading-page__title {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: var(--text-headline-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-on-surface);
+}
+
+.rl-loading-page__message {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  color: var(--color-on-surface-variant);
+}
+
+.rl-loading-page__track {
+  width: 176px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: var(--color-surface-container);
+  overflow: hidden;
+}
+
+.rl-loading-page__bar {
+  width: 80px;
+  height: 100%;
+  border-radius: 9999px;
+  background-color: var(--color-primary);
+  animation: rl-progress-glide 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-loading-page__orbit-arc,
+  .rl-loading-page__badge,
+  .rl-loading-page__bar {
+    animation: none;
+  }
+
+  .rl-loading-page__bar {
+    transform: translateX(0);
+    width: 45%;
+  }
+}
