@@ -5,7 +5,6 @@ import Sidebar from '../components/sidebar/Sidebar';
 import './MainPage.css';
 
 export default function MainPage() {
-  const { user, logout } = useAuth();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(
     () => typeof window !== 'undefined' && window.innerWidth < 1024
   );

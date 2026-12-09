@@ -1,30 +1,39 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { getCurrentUser, loginUser, logoutUser, registerUser } from '../api/authApi.js';
+import { createContext, useCallback, useContext, useState } from 'react';
+
+import {
+    getCurrentUser,
+    loginUser,
+    logoutUser,
+    registerUser,
+} from '../api/authApi.js';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(false);
     const [authError, setAuthError] = useState(null);
 
-    useEffect(() => {
-        async function checkAuth() {
-            try {
-                const response = await getCurrentUser();
-                setUser(response.data.user);
-            } catch (error) {
-                if (error.status === 401) {
-                    setUser(null);
-                } else {
-                    setAuthError(error.message);
-                }
-            } finally {
-                setIsLoading(false);
-            }
-        }
+    const checkAuth = useCallback(async () => {
+        setIsLoading(true);
+        setAuthError(null);
 
-        checkAuth();
+        try {
+            const response = await getCurrentUser();
+            setUser(response.data.user);
+
+            return response.data.user;
+        } catch (error) {
+            if (error.status === 401) {
+                setUser(null);
+                return null;
+            }
+
+            setAuthError(error.message);
+            return null;
+        } finally {
+            setIsLoading(false);
+        }
     }, []);
 
     const login = async (credentials) => {
@@ -49,6 +58,7 @@ export function AuthProvider({ children }) {
         user,
         isLoading,
         authError,
+        checkAuth,
         login,
         register,
         logout,
