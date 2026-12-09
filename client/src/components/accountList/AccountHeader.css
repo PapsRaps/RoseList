@@ -1,0 +1,66 @@
+.rl-account-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  width: 100%;
+  min-height: 2rem;
+}
+
+.rl-account-header-bar__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.rl-account-header-bar__icon {
+  flex-shrink: 0;
+}
+
+.rl-account-header-bar__icon--accent {
+  color: var(--color-primary);
+}
+
+.rl-account-header-bar__title {
+  font-family: var(--font-label);
+  font-size: var(--text-label-lg);
+  font-weight: 500;
+  color: var(--color-on-surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rl-account-header-bar__muted-title {
+  font-family: var(--font-label);
+  font-size: var(--text-label-lg);
+  font-weight: 500;
+  color: var(--color-on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rl-account-header-bar__skeleton {
+  height: 1rem;
+  width: 8rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-container-high);
+  animation: rl-header-pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes rl-header-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.rl-account-header-bar__back-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

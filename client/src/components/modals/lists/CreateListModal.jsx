@@ -41,6 +41,8 @@ export default function CreateListModal({
 
   useEffect(() => {
     if (isOpen) {
+      setName('');
+      setDescription('');
       setType(defaultType);
       setErrors({});
     }
