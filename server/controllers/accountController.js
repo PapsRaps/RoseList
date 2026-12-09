@@ -102,6 +102,121 @@ export const updatePreferences = async (req, res) => {
     }
 };
 
+const saveSession = (session) => {
+    return new Promise((resolve, reject) => {
+        session.save((error) => {
+            if (error) {
+                reject(error);
+            } else {
+                resolve();
+            }
+        });
+    });
+};
+
+export const getAppData = async (req, res) => {
+    try {
+        // Initialize appData if it doesn't exist yet.
+        req.session.appData ??= {};
+
+        // Add default values without overwriting existing session data.
+        req.session.appData.lastSelectedListId ??= null;
+
+        await saveSession(req.session);
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                appData: req.session.appData,
+            },
+        });
+
+    } catch (error) {
+        console.error('Get app data error:', error);
+
+        return res.status(500).json({
+            success: false,
+            error: {
+                code: 'SERVER_ERROR',
+                message: 'Something went wrong while retrieving your app data.',
+            },
+        });
+    }
+};
+
+export const updateAppData = async (req, res) => {
+    try {
+        const { lastSelectedListId } = req.body;
+
+        if (
+            !Object.hasOwn(req.body, 'lastSelectedListId') ||
+            (
+                lastSelectedListId !== null &&
+                (
+                    typeof lastSelectedListId !== 'string' ||
+                    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(lastSelectedListId)
+                )
+            )
+        ) {
+            return res.status(400).json({
+                success: false,
+                error: {
+                    code: 'VALIDATION_ERROR',
+                    message: 'Please provide a valid last selected list ID.',
+                },
+            });
+        }
+
+        if (lastSelectedListId !== null) {
+            const list = await prisma.list.findFirst({
+                where: {
+                    id: lastSelectedListId,
+                    userId: req.user.id,
+                    deleted: false,
+                },
+                select: {
+                    id: true,
+                },
+            });
+
+            if (!list) {
+                return res.status(404).json({
+                    success: false,
+                    error: {
+                        code: 'LIST_NOT_FOUND',
+                        message: 'The selected list could not be found.',
+                    },
+                });
+            }
+        }
+
+        req.session.appData ??= {};
+
+        req.session.appData.lastSelectedListId = lastSelectedListId;
+
+        await saveSession(req.session);
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                message: 'App data updated successfully.',
+                appData: req.session.appData,
+            },
+        });
+
+    } catch (error) {
+        console.error('Update app data error:', error);
+
+        return res.status(500).json({
+            success: false,
+            error: {
+                code: 'SERVER_ERROR',
+                message: 'Something went wrong while updating your app data.',
+            },
+        });
+    }
+};
+
 export const updatePassword = async (req, res) => {
     try {
         const { currentPassword, newPassword } = req.body;

@@ -23,6 +23,8 @@ import {
     reorderItems as reorderItemsRequest,
 } from '../api/itemApi.js';
 
+import { getAppData, updateAppData } from '../api/appDataApi.js';
+
 const ListContext = createContext(null);
 
 export function ListProvider({ children }) {
@@ -36,6 +38,16 @@ export function ListProvider({ children }) {
         return lists.find((list) => list.id === selectedListId) || null;
     }, [lists, selectedListId]);
 
+    const saveSelectedList = useCallback(async (listId) => {
+        try {
+            await updateAppData({
+                lastSelectedListId: listId,
+            });
+        } catch (error) {
+            console.error('Could not save selected list:', error);
+        }
+    }, []);
+
     const fetchLists = useCallback(async () => {
         setIsLoadingLists(true);
         setListsError(null);
@@ -47,6 +59,7 @@ export function ListProvider({ children }) {
             const listsWithItems = await Promise.all(
                 fetchedLists.map(async (list) => {
                     const itemResponse = await getItems(list.id);
+
                     return {
                         ...list,
                         items: itemResponse.data.items,
@@ -54,19 +67,30 @@ export function ListProvider({ children }) {
                 })
             );
 
+            let lastSelectedListId = null;
+
+            try {
+                const appDataResponse = await getAppData();
+                lastSelectedListId =
+                    appDataResponse.data.appData.lastSelectedListId;
+            } catch (error) {
+                console.error('Could not retrieve app data:', error);
+            }
+
+            const savedListExists = listsWithItems.some(
+                (list) => list.id === lastSelectedListId
+            );
+
+            const nextSelectedListId = savedListExists
+                ? lastSelectedListId
+                : listsWithItems[0]?.id ?? null;
+
             setLists(listsWithItems);
+            setSelectedListId(nextSelectedListId);
 
-            setSelectedListId((currentId) => {
-                const currentListExists = listsWithItems.some(
-                    (list) => list.id === currentId
-                );
-
-                if (currentListExists) {
-                    return currentId;
-                }
-
-                return listsWithItems[0]?.id ?? null;
-            });
+            if (nextSelectedListId !== lastSelectedListId) {
+                await saveSelectedList(nextSelectedListId);
+            }
 
             return listsWithItems;
         } catch (error) {
@@ -75,17 +99,16 @@ export function ListProvider({ children }) {
         } finally {
             setIsLoadingLists(false);
         }
-    }, []);
+    }, [saveSelectedList]);
 
     useEffect(() => {
-        fetchLists().catch(() => {
-           
-        });
+        fetchLists().catch(() => {});
     }, [fetchLists]);
 
     const selectList = useCallback((listId) => {
         setSelectedListId(listId);
-    }, []);
+        saveSelectedList(listId);
+    }, [saveSelectedList]);
 
     const createList = useCallback(async (listData) => {
         const response = await createListRequest(listData);
@@ -96,9 +119,10 @@ export function ListProvider({ children }) {
 
         setLists((currentLists) => [...currentLists, newList]);
         setSelectedListId(newList.id);
+        saveSelectedList(newList.id);
 
         return newList;
-    }, []);
+    }, [saveSelectedList]);
 
     const updateList = useCallback(async (listId, listData) => {
         const response = await updateListRequest(listId, listData);
@@ -118,22 +142,26 @@ export function ListProvider({ children }) {
     const deleteList = useCallback(async (listId) => {
         await deleteListRequest(listId);
 
+        const wasSelected = selectedListId === listId;
+        let nextSelectedListId = selectedListId;
+
         setLists((currentLists) => {
             const remainingLists = currentLists.filter(
                 (list) => list.id !== listId
             );
 
-            setSelectedListId((currentId) => {
-                if (currentId !== listId) {
-                    return currentId;
-                }
-
-                return remainingLists[0]?.id ?? null;
-            });
+            if (wasSelected) {
+                nextSelectedListId = remainingLists[0]?.id ?? null;
+            }
 
             return remainingLists;
         });
-    }, []);
+
+        if (wasSelected) {
+            setSelectedListId(nextSelectedListId);
+            await saveSelectedList(nextSelectedListId);
+        }
+    }, [selectedListId, saveSelectedList]);
 
     const createItem = useCallback(async (listId, itemData) => {
         const response = await createItemRequest(listId, itemData);
@@ -259,7 +287,6 @@ export function ListProvider({ children }) {
         try {
             await reorderItemsRequest(listId, itemIds);
         } catch (error) {
-
             setLists((currentLists) =>
                 currentLists.map((entry) =>
                     entry.id === listId
