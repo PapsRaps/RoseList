@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { useAuth } from '../contexts/AuthContext.jsx';
+import { ListProvider } from '../contexts/ListContext.jsx';
 
 import MainPage from '../pages/MainPage.jsx';
 import LoadingPage from '../pages/LoadingPage.jsx';
@@ -47,7 +48,11 @@ function AccountMode({ onSwitchMode }) {
         return null;
     }
 
-    return <MainPage />;
+    return (
+        <ListProvider>
+            <MainPage />
+        </ListProvider>
+    );
 }
 
 export default AccountMode;

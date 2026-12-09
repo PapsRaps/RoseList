@@ -1,3 +1,6 @@
+import './AccountLayout.css';
+
+
 export default function AccountLayout({
     sidebar = null,
     header = null,

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useAuth } from '../contexts/AuthContext';
 import AccountLayout from '../layouts/AccountLayout';
 import Sidebar from '../components/sidebar/Sidebar';
 import './MainPage.css';

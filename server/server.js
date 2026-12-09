@@ -21,7 +21,7 @@ app.use(sessionMiddleware);
 app.use('/api/auth', authRoutes);
 app.use('/api/account', accountRoutes);
 app.use('/api/lists', listRoutes);
-app.use('/api/items', itemRoutes);
+app.use('/api', itemRoutes);
 
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);

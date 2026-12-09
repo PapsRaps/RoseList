@@ -1,0 +1,95 @@
+.rl-list-group__toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-xs);
+  border: none;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.rl-list-group__toggle:hover {
+  color: var(--color-on-surface);
+}
+
+.rl-list-group__toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.rl-list-group__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.rl-list-group__icon {
+  color: var(--color-on-surface-variant);
+}
+
+.rl-list-group__title {
+  font-family: var(--font-label);
+  font-size: var(--text-label-sm);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rl-list-group__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.rl-list-group__count {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  color: var(--color-on-surface-variant);
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rl-list-group__toggle[aria-expanded="false"] .rl-list-group__count {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.rl-list-group__chevron {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rl-list-group__toggle[aria-expanded="false"] .rl-list-group__chevron {
+  transform: rotate(-90deg);
+}
+
+.rl-list-group__panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+
+.rl-list-group__panel[data-collapsed="true"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.rl-list-group__list {
+  min-height: 0;
+  margin: var(--space-xs) 0 0 var(--space-sm);
+  padding: 0 0 0 var(--space-sm);
+  list-style: none;
+  border-left: 1px solid color-mix(in srgb, var(--color-outline-variant) 75%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.rl-list-group__panel[data-collapsed="true"] .rl-list-group__list {
+  overflow: hidden;
+}
