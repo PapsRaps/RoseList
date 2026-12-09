@@ -1,11 +1,7 @@
-import { useState } from 'react';
 import { useLists } from '../../contexts/ListContext';
 import Button from '../common/Button';
 import DropdownMenu from '../common/DropdownMenu';
 import Icon from '../common/Icon';
-import Toast from '../common/Toast';
-import EditListModal from '../modals/lists/EditListModal';
-import DeleteListModal from '../modals/lists/DeleteListModal';
 import './AccountHeader.css';
 
 const LIST_TYPE_ICONS = {
@@ -17,52 +13,10 @@ const LIST_TYPE_ICONS = {
 export default function AccountHeader({
   isSettingsOpen = false,
   onBackToLists = () => {},
+  onEditList = () => {},
+  onDeleteList = () => {},
 }) {
-  const {
-    lists,
-    selectedList,
-    isLoadingLists,
-    listsError,
-    updateList,
-    deleteList,
-  } = useLists();
-
-  const [editingList, setEditingList] = useState(null);
-  const [deletingList, setDeletingList] = useState(null);
-  const [toast, setToast] = useState(null);
-
-  const handleEditList = async ({ id, name, description }) => {
-    try {
-      await updateList(id, { name, description });
-      setEditingList(null);
-    } catch (error) {
-      setToast({
-        id: Date.now(),
-        type: 'error',
-        message: error.message || 'Could not update list.',
-      });
-    }
-  };
-
-  const handleDeleteList = async (targetList) => {
-    if (!targetList) return;
-
-    try {
-      await deleteList(targetList.id);
-      setDeletingList(null);
-      setToast({
-        id: Date.now(),
-        type: 'success',
-        message: 'List deleted.',
-      });
-    } catch (error) {
-      setToast({
-        id: Date.now(),
-        type: 'error',
-        message: error.message || 'Could not delete list.',
-      });
-    }
-  };
+  const { lists, selectedList, isLoadingLists, listsError } = useLists();
 
   if (isSettingsOpen) {
     return (
@@ -111,57 +65,34 @@ export default function AccountHeader({
   const listIcon = LIST_TYPE_ICONS[selectedList.type] || 'check_box';
 
   return (
-    <>
-      <div className="rl-account-header-bar">
-        <div className="rl-account-header-bar__left">
-          <Icon
-            name={listIcon}
-            size={18}
-            className="rl-account-header-bar__icon rl-account-header-bar__icon--accent"
-          />
-          <span className="rl-account-header-bar__title">{selectedList.name}</span>
-        </div>
-
-        <DropdownMenu
-          align="right"
-          ariaLabel="Current list actions"
-          triggerIcon="more_horiz"
-          items={[
-            {
-              id: 'edit-list',
-              label: 'Edit List',
-              onClick: () => setEditingList(selectedList),
-            },
-            {
-              id: 'delete-list',
-              label: 'Delete List',
-              variant: 'danger',
-              onClick: () => setDeletingList(selectedList),
-            },
-          ]}
+    <div className="rl-account-header-bar">
+      <div className="rl-account-header-bar__left">
+        <Icon
+          name={listIcon}
+          size={18}
+          className="rl-account-header-bar__icon rl-account-header-bar__icon--accent"
         />
+        <span className="rl-account-header-bar__title">{selectedList.name}</span>
       </div>
 
-      <EditListModal
-        isOpen={Boolean(editingList)}
-        list={editingList}
-        onClose={() => setEditingList(null)}
-        onSubmit={handleEditList}
+      <DropdownMenu
+        align="right"
+        ariaLabel="Current list actions"
+        triggerIcon="more_horiz"
+        items={[
+          {
+            id: 'edit-list',
+            label: 'Edit List',
+            onClick: () => onEditList(selectedList),
+          },
+          {
+            id: 'delete-list',
+            label: 'Delete List',
+            variant: 'danger',
+            onClick: () => onDeleteList(selectedList),
+          },
+        ]}
       />
-
-      <DeleteListModal
-        isOpen={Boolean(deletingList)}
-        list={deletingList}
-        onClose={() => setDeletingList(null)}
-        onConfirm={handleDeleteList}
-      />
-
-      <Toast
-        key={toast?.id}
-        type={toast?.type}
-        message={toast?.message}
-        onClose={() => setToast(null)}
-      />
-    </>
+    </div>
   );
 }

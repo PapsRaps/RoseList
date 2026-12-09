@@ -6,6 +6,8 @@ import MainContentLoading from '../components/accountList/MainContentLoading';
 import MainContentError from '../components/accountList/MainContentError';
 import NoList from '../components/accountList/NoLists';
 import CreateListModal from '../components/modals/lists/CreateListModal';
+import EditListModal from '../components/modals/lists/EditListModal';
+import DeleteListModal from '../components/modals/lists/DeleteListModal';
 import Toast from '../components/common/Toast';
 import Sidebar from '../components/sidebar/Sidebar';
 import './MainPage.css';
@@ -17,6 +19,8 @@ export default function MainPage() {
     listsError,
     fetchLists,
     createList,
+    updateList,
+    deleteList,
   } = useLists();
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(
@@ -24,6 +28,8 @@ export default function MainPage() {
   );
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [createModalType, setCreateModalType] = useState(null);
+  const [editingList, setEditingList] = useState(null);
+  const [deletingList, setDeletingList] = useState(null);
   const [toast, setToast] = useState(null);
 
   const handleCreateList = async (listData) => {
@@ -39,10 +45,45 @@ export default function MainPage() {
     }
   };
 
+  const handleEditList = async ({ id, name, description }) => {
+    try {
+      await updateList(id, { name, description });
+      setEditingList(null);
+    } catch (error) {
+      setToast({
+        id: Date.now(),
+        type: 'error',
+        message: error.message || 'Could not update list.',
+      });
+    }
+  };
+
+  const handleDeleteList = async (targetList) => {
+    if (!targetList) return;
+
+    try {
+      await deleteList(targetList.id);
+      setDeletingList(null);
+      setToast({
+        id: Date.now(),
+        type: 'success',
+        message: 'List deleted.',
+      });
+    } catch (error) {
+      setToast({
+        id: Date.now(),
+        type: 'error',
+        message: error.message || 'Could not delete list.',
+      });
+    }
+  };
+
   const headerContent = (
     <AccountHeader
       isSettingsOpen={isSettingsOpen}
       onBackToLists={() => setIsSettingsOpen(false)}
+      onEditList={(list) => setEditingList(list)}
+      onDeleteList={(list) => setDeletingList(list)}
     />
   );
 
@@ -50,6 +91,9 @@ export default function MainPage() {
     <Sidebar
       isCollapsed={isSidebarCollapsed}
       onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
+      onNewList={(type = 'TODO') => setCreateModalType(type)}
+      onEditList={(list) => setEditingList(list)}
+      onDeleteList={(list) => setDeletingList(list)}
     />
   );
 
@@ -82,6 +126,20 @@ export default function MainPage() {
         defaultType={createModalType || 'TODO'}
         onClose={() => setCreateModalType(null)}
         onSubmit={handleCreateList}
+      />
+
+      <EditListModal
+        isOpen={Boolean(editingList)}
+        list={editingList}
+        onClose={() => setEditingList(null)}
+        onSubmit={handleEditList}
+      />
+
+      <DeleteListModal
+        isOpen={Boolean(deletingList)}
+        list={deletingList}
+        onClose={() => setDeletingList(null)}
+        onConfirm={handleDeleteList}
       />
 
       <Toast
