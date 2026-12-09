@@ -23,34 +23,6 @@ app.use('/api/account', accountRoutes);
 app.use('/api/lists', listRoutes);
 app.use('/api/items', itemRoutes);
 
-app.get('/api/health', (req, res) => {
-    res.json({
-        success: true,
-        data: {
-            message: 'RoseList API is running!',
-        },
-    });
-});
-
-app.get('/api/test-db', async (req, res) => {
-    try {
-        await prisma.$connect();
-
-        res.json({
-            success: true,
-            message: 'Successfully connected to PostgreSQL!',
-        });
-    } catch (error) {
-        console.error('Database connection failed:', error);
-
-        res.status(500).json({
-            success: false,
-            message: 'Database connection failed.',
-        });
-    }
-});
-
-
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });
