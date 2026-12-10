@@ -256,7 +256,7 @@ export default function AccountSettings({ onToast }) {
                     Theme
                   </span>
                   <p className="rl-settings-row__desc">
-                    Choose the visual palette for your workspace.
+                    Choose the visual theme of the site.
                   </p>
                 </div>
                 <div className="rl-settings-row__select">

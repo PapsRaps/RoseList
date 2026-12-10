@@ -108,7 +108,7 @@ export default function RegistrationModal({ isOpen, onClose, onSwitchToLogin, on
                         name="displayName"
                         type="text"
                         autoComplete="name"
-                        placeholder="Maya Lin"
+                        placeholder="Enter your name"
                         className="rl-input"
                         value={displayName}
                         onChange={(e) => handleFieldChange('displayName', e.target.value)}
@@ -131,7 +131,7 @@ export default function RegistrationModal({ isOpen, onClose, onSwitchToLogin, on
                         name="email"
                         type="email"
                         autoComplete="email"
-                        placeholder="you@example.com"
+                        placeholder="Enter your email"
                         className="rl-input"
                         value={email}
                         onChange={(e) => handleFieldChange('email', e.target.value)}

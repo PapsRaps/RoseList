@@ -17,14 +17,14 @@ const LIST_TYPES = [
     label: 'General',
     icon: 'format_list_bulleted',
     title: 'General List',
-    description: 'Organize notes, reading queues, and drag-and-drop order.',
+    description: 'Create and organize lists and notes.',
   },
   {
     value: 'CHECK',
     label: 'Check',
     icon: 'checklist',
     title: 'Check List',
-    description: 'Track simple checkable items and completion progress.',
+    description: 'Track checkable list and their completion progress.',
   },
 ];
 
@@ -116,7 +116,7 @@ export default function CreateListModal({
             <input
               id="create-list-name"
               type="text"
-              placeholder="e.g. Sprint Planning"
+              placeholder="What is the list name?"
               className="rl-input"
               value={name}
               onChange={(e) =>

@@ -116,22 +116,11 @@ export default function CreateItemModal({
   };
 
   const modalTitle = isTodo || isGeneral ? 'Add item' : 'Add checklist item';
-  const namePlaceholder = isTodo
-    ? 'e.g., Audit responsive breakpoints'
-    : isGeneral
-      ? 'e.g., Milk, eggs, and sourdough'
-      : 'e.g., Pack passport and chargers';
 
   return (
     <MainModal isOpen={isOpen} onClose={onClose} title={modalTitle}>
       <form className="rl-modal-form" onSubmit={handleSubmit} noValidate>
         <div className="rl-modal-form__body">
-          {isTodo && (
-            <p className="rl-modal-form__subtitle">
-              Add a task with optional priority, due date, and time.
-            </p>
-          )}
-
           <div className={`rl-field ${errors.name ? 'rl-field--error' : ''}`}>
             <label htmlFor="create-item-name" className="rl-field__label">
               Name
@@ -139,7 +128,7 @@ export default function CreateItemModal({
             <input
               id="create-item-name"
               type="text"
-              placeholder={namePlaceholder}
+              placeholder="Add Item Name..."
               className="rl-input"
               value={name}
               onChange={(e) =>

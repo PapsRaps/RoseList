@@ -20,7 +20,7 @@ export default function DeleteListModal({
           <p className="rl-modal-form__confirm-text">
             Are you sure you want to delete{' '}
             <strong className="rl-modal-form__confirm-target">{listTitle}</strong>?
-            This list and its items will be removed from your workspace.
+            This list and its items will be removed permanently.
           </p>
         </div>
 

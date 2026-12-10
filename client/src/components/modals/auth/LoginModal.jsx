@@ -94,7 +94,7 @@ export default function LoginModal({ isOpen, onClose, onSwitchToSignup, onSubmit
                         name="email"
                         type="email"
                         autoComplete="email"
-                        placeholder="you@example.com"
+                        placeholder="Enter your email"
                         className="rl-input"
                         value={email}
                         onChange={(e) => handleFieldChange('email', e.target.value)}

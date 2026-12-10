@@ -7,19 +7,19 @@ const STARTER_CARDS = [
     type: 'TODO',
     icon: 'check_box',
     title: 'To-do List',
-    description: 'Track tasks with due dates, priorities, and sorting.',
+    description: 'Track tasks with due dates and priorities.',
   },
   {
     type: 'GENERAL',
     icon: 'format_list_bulleted',
     title: 'General List',
-    description: 'Organize notes, reading queues, and drag-and-drop order.',
+    description: 'Create a list for taking notes and such.',
   },
   {
     type: 'CHECK',
     icon: 'checklist',
     title: 'Check List',
-    description: 'Quick checkable items with an automatic progress bar.',
+    description: 'Track checkable items with an updating progress bar.',
   },
 ];
 
@@ -34,7 +34,7 @@ export default function NoList({ onCreateList = () => {} }) {
         <div className="rl-no-list__copy">
           <h1 className="rl-no-list__title">Welcome to RoseList</h1>
           <p className="rl-no-list__subtitle">
-            You don’t have any lists yet. Pick a list type below to create your first workspace.
+            You don’t have any lists yet. Pick a list type below to create your first list.
           </p>
         </div>
       </div>
