@@ -30,14 +30,14 @@ export default function AccountHeader({
           <span className="rl-account-header-bar__title">Account Settings</span>
         </div>
 
-        <Button
-          variant="secondary"
-          icon="arrow_back"
-          iconSize={16}
-          label="Back to lists"
+        <button
+          type="button"
           className="rl-account-header-bar__back-btn"
           onClick={onBackToLists}
-        />
+        >
+          <Icon name="arrow_back" size={16} />
+          <span>Back to lists</span>
+        </button>
       </div>
     );
   }

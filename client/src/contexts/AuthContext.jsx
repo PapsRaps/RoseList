@@ -1,3 +1,4 @@
+
 import { createContext, useCallback, useContext, useState } from 'react';
 
 import {
@@ -6,6 +7,13 @@ import {
     logoutUser,
     registerUser,
 } from '../api/authApi.js';
+
+import {
+    updateDisplayName as updateDisplayNameRequest,
+    updatePreferences as updatePreferencesRequest,
+    updatePassword as updatePasswordRequest,
+    deleteAccount as deleteAccountRequest,
+} from '../api/account.js';
 
 const AuthContext = createContext(null);
 
@@ -54,6 +62,43 @@ export function AuthProvider({ children }) {
         return response;
     };
 
+    const updateDisplayName = async (displayName) => {
+        const response = await updateDisplayNameRequest(displayName);
+
+        setUser((currentUser) => ({
+            ...currentUser,
+            ...response.data.user,
+        }));
+
+        return response;
+    };
+
+    const updatePreferences = async (preferences) => {
+        const response = await updatePreferencesRequest(preferences);
+
+        setUser((currentUser) => ({
+            ...currentUser,
+            settings: {
+                ...currentUser.settings,
+                ...response.data.settings,
+            },
+        }));
+
+        return response;
+    };
+
+    const updatePassword = async (passwordData) => {
+        const response = await updatePasswordRequest(passwordData);
+        setUser(null);
+        return response;
+    };
+
+    const deleteAccount = async (currentPassword) => {
+        const response = await deleteAccountRequest(currentPassword);
+        setUser(null);
+        return response;
+    };
+
     const value = {
         user,
         isLoading,
@@ -62,6 +107,10 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        updateDisplayName,
+        updatePreferences,
+        updatePassword,
+        deleteAccount,
     };
 
     return (

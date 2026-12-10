@@ -7,10 +7,13 @@ import './Sidebar.css';
 
 export default function Sidebar({
   isCollapsed = false,
+  isSettingsOpen = false,
   onToggleCollapse,
   onNewList = () => {},
   onEditList = () => {},
   onDeleteList = () => {},
+  onOpenSettings = () => {},
+  onSelectList = () => {},
 }) {
   const {
     lists,
@@ -24,6 +27,11 @@ export default function Sidebar({
   const todoLists = lists.filter((list) => list.type === 'TODO');
   const generalLists = lists.filter((list) => list.type === 'GENERAL');
   const checkLists = lists.filter((list) => list.type === 'CHECK');
+
+  const handleSelectList = (listId) => {
+    selectList(listId);
+    onSelectList(listId);
+  };
 
   return (
     <aside
@@ -112,7 +120,7 @@ export default function Sidebar({
               iconName="check_box"
               lists={todoLists}
               selectedListId={selectedListId}
-              onSelectList={selectList}
+              onSelectList={handleSelectList}
               onEditList={onEditList}
               onDeleteList={onDeleteList}
             />
@@ -121,7 +129,7 @@ export default function Sidebar({
               iconName="format_list_bulleted"
               lists={generalLists}
               selectedListId={selectedListId}
-              onSelectList={selectList}
+              onSelectList={handleSelectList}
               onEditList={onEditList}
               onDeleteList={onDeleteList}
             />
@@ -130,7 +138,7 @@ export default function Sidebar({
               iconName="checklist"
               lists={checkLists}
               selectedListId={selectedListId}
-              onSelectList={selectList}
+              onSelectList={handleSelectList}
               onEditList={onEditList}
               onDeleteList={onDeleteList}
             />
@@ -138,7 +146,10 @@ export default function Sidebar({
         )}
       </div>
 
-      <SidebarAccount />
+      <SidebarAccount
+        isSettingsOpen={isSettingsOpen}
+        onOpenSettings={onOpenSettings}
+      />
     </aside>
   );
 }

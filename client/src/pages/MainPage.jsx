@@ -3,11 +3,13 @@ import { useLists } from '../contexts/ListContext';
 
 import AccountLayout from '../layouts/AccountLayout';
 import AccountHeader from '../components/accountList/AccountHeader';
+import AccountSettings from '../components/accountList/AccountSettings';
 import MainContentLoading from '../components/accountList/MainContentLoading';
 import MainContentError from '../components/accountList/MainContentError';
 import NoList from '../components/accountList/NoLists';
 import EmptyList from '../components/accountList/EmptyList';
 import ListContent from '../components/accountList/ListContent';
+
 import CreateListModal from '../components/modals/lists/CreateListModal';
 import EditListModal from '../components/modals/lists/EditListModal';
 import DeleteListModal from '../components/modals/lists/DeleteListModal';
@@ -33,7 +35,7 @@ export default function MainPage() {
     toggleItemCompletion,
     reorderItems,
     updateItem,
-  deleteItem,
+    deleteItem,
   } = useLists();
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(
@@ -44,18 +46,25 @@ export default function MainPage() {
   const [editingList, setEditingList] = useState(null);
   const [deletingList, setDeletingList] = useState(null);
   const [isCreateItemModalOpen, setIsCreateItemModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+  const [deletingItem, setDeletingItem] = useState(null);
   const [toast, setToast] = useState(null);
+
+  const showToast = (message, type = 'info') => {
+    setToast({
+      id: Date.now(),
+      type,
+      message,
+    });
+  };
 
   const handleCreateList = async (listData) => {
     try {
       await createList(listData);
       setCreateModalType(null);
+      showToast('List created.', 'success');
     } catch (error) {
-      setToast({
-        id: Date.now(),
-        type: 'error',
-        message: error.message || 'Could not create list.',
-      });
+      showToast(error.message || 'Could not create list.', 'error');
     }
   };
 
@@ -63,12 +72,9 @@ export default function MainPage() {
     try {
       await updateList(id, { name, description });
       setEditingList(null);
+      showToast('List updated.', 'success');
     } catch (error) {
-      setToast({
-        id: Date.now(),
-        type: 'error',
-        message: error.message || 'Could not update list.',
-      });
+      showToast(error.message || 'Could not update list.', 'error');
     }
   };
 
@@ -78,17 +84,9 @@ export default function MainPage() {
     try {
       await deleteList(targetList.id);
       setDeletingList(null);
-      setToast({
-        id: Date.now(),
-        type: 'success',
-        message: 'List deleted.',
-      });
+      showToast('List deleted.', 'success');
     } catch (error) {
-      setToast({
-        id: Date.now(),
-        type: 'error',
-        message: error.message || 'Could not delete list.',
-      });
+      showToast(error.message || 'Could not delete list.', 'error');
     }
   };
 
@@ -103,12 +101,9 @@ export default function MainPage() {
     try {
       await createItem(selectedList.id, itemData);
       setIsCreateItemModalOpen(false);
+      showToast('Item added.', 'success');
     } catch (error) {
-      setToast({
-        id: Date.now(),
-        type: 'error',
-        message: error.message || 'Could not add item.',
-      });
+      showToast(error.message || 'Could not add item.', 'error');
     }
   };
 
@@ -118,11 +113,7 @@ export default function MainPage() {
     try {
       await createItem(selectedList.id, itemData);
     } catch (error) {
-      setToast({
-        id: Date.now(),
-        type: 'error',
-        message: error.message || 'Could not add item.',
-      });
+      showToast(error.message || 'Could not add item.', 'error');
     }
   };
 
@@ -132,11 +123,7 @@ export default function MainPage() {
     try {
       await toggleItemCompletion(selectedList.id, itemId);
     } catch (error) {
-      setToast({
-        id: Date.now(),
-        type: 'error',
-        message: error.message || 'Could not update item.',
-      });
+      showToast(error.message || 'Could not update item.', 'error');
     }
   };
 
@@ -144,49 +131,41 @@ export default function MainPage() {
     try {
       await reorderItems(listId, itemIds);
     } catch (error) {
-      setToast({
-        id: Date.now(),
-        type: 'error',
-        message: error.message || 'Could not reorder items.',
-      });
+      showToast(error.message || 'Could not reorder items.', 'error');
     }
   };
 
-  const [editingItem, setEditingItem] = useState(null);
-const [deletingItem, setDeletingItem] = useState(null);
+  const handleEditItem = (item) => {
+    setEditingItem(item);
+  };
 
-const handleEditItem = (item) => {
-  setEditingItem(item);
-};
+  const handleDeleteItem = (item) => {
+    setDeletingItem(item);
+  };
 
-const handleDeleteItem = (item) => {
-  setDeletingItem(item);
-};
+  const handleUpdateItemSubmit = async (itemData) => {
+    if (!itemData?.id) return;
 
-const handleUpdateItemSubmit = async (itemData) => {
-  if (!itemData?.id) return;
+    try {
+      const { id, ...payload } = itemData;
+      await updateItem(id, payload);
+      setEditingItem(null);
+    } catch (error) {
+      showToast(error.message || 'Could not update item.', 'error');
+    }
+  };
 
-  try {
-    const { id, ...payload } = itemData;
-    await updateItem(id, payload);
-    setEditingItem(null);
-    showToast('Item updated', 'success');
-  } catch (error) {
-    showToast(error.message || 'Could not update item.', 'error');
-  }
-};
+  const handleDeleteItemConfirm = async (item) => {
+    if (!selectedList || !item) return;
 
-const handleDeleteItemConfirm = async (item) => {
-  if (!selectedList || !item) return;
-
-  try {
-    await deleteItem(selectedList.id, item.id);
-    setDeletingItem(null);
-    showToast('Item deleted', 'success');
-  } catch (error) {
-    showToast(error.message || 'Could not delete item.', 'error');
-  }
-};
+    try {
+      await deleteItem(selectedList.id, item.id);
+      setDeletingItem(null);
+      showToast('Item deleted.', 'success');
+    } catch (error) {
+      showToast(error.message || 'Could not delete item.', 'error');
+    }
+  };
 
   const headerContent = (
     <AccountHeader
@@ -200,16 +179,21 @@ const handleDeleteItemConfirm = async (item) => {
   const sidebarContent = (
     <Sidebar
       isCollapsed={isSidebarCollapsed}
+      isSettingsOpen={isSettingsOpen}
       onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
       onNewList={(type = 'TODO') => setCreateModalType(type)}
       onEditList={(list) => setEditingList(list)}
       onDeleteList={(list) => setDeletingList(list)}
+      onOpenSettings={() => setIsSettingsOpen(true)}
+      onSelectList={() => setIsSettingsOpen(false)}
     />
   );
 
   let mainContent = null;
 
-  if (isLoadingLists) {
+  if (isSettingsOpen) {
+    mainContent = <AccountSettings onToast={showToast} />;
+  } else if (isLoadingLists) {
     mainContent = <MainContentLoading />;
   } else if (listsError) {
     mainContent = (
@@ -246,7 +230,10 @@ const handleDeleteItemConfirm = async (item) => {
         header={headerContent}
         isSidebarCollapsed={isSidebarCollapsed}
         onCloseSidebar={() => setIsSidebarCollapsed(true)}
-        centered={Boolean(listsError) || (!isLoadingLists && lists.length === 0)}
+        centered={
+          !isSettingsOpen &&
+          (Boolean(listsError) || (!isLoadingLists && lists.length === 0))
+        }
       >
         {mainContent}
       </AccountLayout>
@@ -280,19 +267,19 @@ const handleDeleteItemConfirm = async (item) => {
       />
 
       <EditItemModal
-            isOpen={Boolean(editingItem)}
-            onClose={() => setEditingItem(null)}
-            onSubmit={handleUpdateItemSubmit}
-            item={editingItem}
-            listType={selectedList?.type}
-        />
+        isOpen={Boolean(editingItem)}
+        onClose={() => setEditingItem(null)}
+        onSubmit={handleUpdateItemSubmit}
+        item={editingItem}
+        listType={selectedList?.type}
+      />
 
-        <DeleteItemModal
-            isOpen={Boolean(deletingItem)}
-            onClose={() => setDeletingItem(null)}
-            onConfirm={handleDeleteItemConfirm}
-            item={deletingItem}
-        />
+      <DeleteItemModal
+        isOpen={Boolean(deletingItem)}
+        onClose={() => setDeletingItem(null)}
+        onConfirm={handleDeleteItemConfirm}
+        item={deletingItem}
+      />
 
       <Toast
         key={toast?.id}

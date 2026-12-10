@@ -21,8 +21,9 @@ export function updatePassword(passwordData) {
     });
 }
 
-export function deleteAccount() {
+export function deleteAccount(currentPassword) {
     return apiRequest('/account', {
         method: 'DELETE',
+        body: JSON.stringify({ currentPassword }),
     });
 }

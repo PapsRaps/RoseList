@@ -17,7 +17,10 @@ function getInitials(displayName, email) {
   return mail ? mail[0].toUpperCase() : '?';
 }
 
-export default function SidebarAccount() {
+export default function SidebarAccount({
+  isSettingsOpen = false,
+  onOpenSettings = () => {},
+}) {
   const { user, logout } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuWrapRef = useRef(null);
@@ -54,6 +57,7 @@ export default function SidebarAccount() {
 
   function handleSettingsClick() {
     setIsMenuOpen(false);
+    onOpenSettings();
   }
 
   function handleLogoutClick() {
@@ -80,6 +84,7 @@ export default function SidebarAccount() {
           className="rl-sidebar-account__trigger"
           aria-haspopup="menu"
           aria-expanded={isMenuOpen}
+          aria-current={isSettingsOpen ? 'page' : undefined}
           aria-label="Account preferences"
           onClick={() => setIsMenuOpen((prev) => !prev)}
         >
