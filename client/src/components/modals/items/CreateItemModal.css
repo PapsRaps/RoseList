@@ -97,8 +97,8 @@
   display: inline-flex;
   align-items: center;
   padding: 2px;
-  background-color: #f4eff0;
-  border: 1px solid #dac1c1;
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline-variant);
   border-radius: 4px;
   gap: 2px;
 }
@@ -106,7 +106,7 @@
 .rl-tz-toggle__btn {
   border: none;
   background: transparent;
-  color: #877273;
+  color: var(--color-on-surface-variant);
   font-size: 0.72rem;
   font-weight: 500;
   line-height: 1;
@@ -117,22 +117,22 @@
 }
 
 .rl-tz-toggle__btn:hover {
-  color: #453d3e;
+  color: var(--color-on-surface);
 }
 
 .rl-tz-toggle__btn--active {
-  background-color: #ffffff;
-  color: #94414c;
-  box-shadow: 0 1px 2px rgba(69, 61, 62, 0.08);
+  background-color: var(--color-surface-container-lowest);
+  color: var(--color-primary);
+  box-shadow: 0 1px 2px rgba(29, 27, 28, 0.08);
 }
 
 .rl-due-group {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: #ffffff;
-  border: 1px solid #dac1c1;
-  border-bottom: 2px solid #877273;
+  background-color: var(--color-surface-container-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-bottom: 2px solid var(--color-outline);
   border-radius: 4px;
   padding: 2px 8px;
   gap: 8px;
@@ -140,12 +140,12 @@
 }
 
 .rl-due-group:focus-within {
-  border-color: #94414c;
-  border-bottom-color: #94414c;
+  border-color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
 }
 
 .rl-field--error .rl-due-group {
-  border-color: #b3261e;
+  border-color: var(--color-error);
 }
 
 .rl-due-group__inputs {
@@ -161,8 +161,8 @@
   min-width: 0;
   border: none;
   background: transparent;
-  color: #453d3e;
-  color-scheme: light;
+  color: var(--color-on-surface);
+  color-scheme: inherit;
   font-family: inherit;
   font-size: 0.875rem;
   padding: 6px 2px;
@@ -181,14 +181,14 @@
 .rl-due-group__divider {
   width: 1px;
   height: 18px;
-  background-color: #dac1c1;
+  background-color: var(--color-outline-variant);
   flex-shrink: 0;
 }
 
 .rl-due-group__clear {
   border: none;
   background: transparent;
-  color: #877273;
+  color: var(--color-on-surface-variant);
   font-size: 0.75rem;
   font-weight: 500;
   padding: 4px 6px;
@@ -198,8 +198,8 @@
 }
 
 .rl-due-group__clear:hover {
-  color: #94414c;
-  background-color: #f4eff0;
+  color: var(--color-primary);
+  background-color: var(--color-surface-container-low);
 }
 
 @media (max-width: 420px) {

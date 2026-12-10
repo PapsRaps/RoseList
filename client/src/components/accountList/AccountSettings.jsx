@@ -9,7 +9,12 @@ import ChangePasswordModal from '../modals/accSettings/ChangePasswordModal';
 import DeleteAccountModal from '../modals/accSettings/DeleteAccountModal';
 import './AccountSettings.css';
 
-const THEME_OPTIONS = [{ value: 'original', label: 'Original' }];
+const THEME_OPTIONS = [
+  { value: 'original', label: 'Original' },
+  { value: 'greenRose', label: 'Green Rose' },
+  { value: 'blueRose', label: 'Blue Rose' },
+  { value: 'monochrome', label: 'Monochrome' },
+];
 
 function getInitials(displayName, email) {
   const source = (displayName || email || '').trim();
@@ -36,12 +41,16 @@ export default function AccountSettings({ onToast }) {
   const [modalError, setModalError] = useState('');
   const [savingPref, setSavingPref] = useState(null);
 
-  const settings = user?.settings || {};
+   const settings = user?.settings || {};
   const showCreationDates = Boolean(settings.showCreationDates);
-  const theme = THEME_OPTIONS.some((opt) => opt.value === settings.theme)
-    ? settings.theme
+  const rawTheme =
+    typeof settings.theme === 'string' ? settings.theme : 'original-light';
+  const isDarkMode = rawTheme.endsWith('-dark');
+  const rawBaseTheme = rawTheme.replace(/-(light|dark)$/, '');
+  const baseTheme = THEME_OPTIONS.some((opt) => opt.value === rawBaseTheme)
+    ? rawBaseTheme
     : 'original';
-  const darkMode = Boolean(settings.darkMode);
+  const currentThemeValue = `${baseTheme}-${isDarkMode ? 'dark' : 'light'}`;
 
   const initials = getInitials(user?.displayName, user?.email);
 
@@ -56,15 +65,10 @@ export default function AccountSettings({ onToast }) {
     setModalError('');
   };
 
-  const handlePreferenceChange = async (key, value) => {
+  const handlePreferenceChange = async (key, nextPreferences) => {
     setSavingPref(key);
     try {
-      await updatePreferences({
-        showCreationDates,
-        theme,
-        darkMode,
-        [key]: value,
-      });
+      await updatePreferences(nextPreferences);
     } catch (err) {
       onToast?.(
         err?.message || 'Could not update preference. Please try again.',
@@ -230,13 +234,16 @@ export default function AccountSettings({ onToast }) {
                   </p>
                 </div>
                 <ToggleSwitch
-                  id="toggle-creation-dates"
-                  checked={showCreationDates}
-                  onChange={(checked) =>
-                    handlePreferenceChange('showCreationDates', checked)
-                  }
-                  disabled={savingPref === 'showCreationDates'}
-                  ariaLabel="Show Creation Dates"
+                id="toggle-creation-dates"
+                checked={showCreationDates}
+                onChange={(checked) =>
+                    handlePreferenceChange('showCreationDates', {
+                    showCreationDates: checked,
+                    theme: currentThemeValue,
+                    })
+                }
+                disabled={savingPref === 'showCreationDates'}
+                ariaLabel="Show Creation Dates"
                 />
               </div>
 
@@ -255,14 +262,17 @@ export default function AccountSettings({ onToast }) {
                 <div className="rl-settings-row__select">
                   <SelectDropdown
                     id="pref-theme"
-                    value={theme}
+                    value={baseTheme}
                     options={THEME_OPTIONS}
-                    onChange={(nextTheme) =>
-                      handlePreferenceChange('theme', nextTheme)
+                    onChange={(nextBaseTheme) =>
+                        handlePreferenceChange('theme', {
+                        showCreationDates,
+                        theme: `${nextBaseTheme}-${isDarkMode ? 'dark' : 'light'}`,
+                        })
                     }
                     disabled={savingPref === 'theme'}
                     ariaLabelledBy="pref-theme-label"
-                  />
+                    />
                 </div>
               </div>
 
@@ -280,18 +290,21 @@ export default function AccountSettings({ onToast }) {
                   </p>
                 </div>
                 <div className="rl-settings-toggle-group">
-                  <span className="rl-settings-toggle-status">
-                    {darkMode ? 'Dark' : 'Light'}
-                  </span>
-                  <ToggleSwitch
+                <span className="rl-settings-toggle-status">
+                    {isDarkMode ? 'Dark' : 'Light'}
+                </span>
+                <ToggleSwitch
                     id="toggle-dark-mode"
-                    checked={darkMode}
+                    checked={isDarkMode}
                     onChange={(checked) =>
-                      handlePreferenceChange('darkMode', checked)
+                    handlePreferenceChange('darkMode', {
+                        showCreationDates,
+                        theme: `${baseTheme}-${checked ? 'dark' : 'light'}`,
+                    })
                     }
                     disabled={savingPref === 'darkMode'}
                     ariaLabel="Dark Mode"
-                  />
+                />
                 </div>
               </div>
             </div>

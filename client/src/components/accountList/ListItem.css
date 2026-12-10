@@ -5,9 +5,9 @@
   gap: 10px;
   padding: 14px 16px;
   border-radius: 6px;
-  background-color: var(--rl-surface-lowest, #FFFFFF);
-  border: 1px solid var(--rl-outline-variant, #DAC1C1);
-  border-left: 3px solid rgba(148, 65, 76, 0.55);
+  background-color: var(--color-surface-container-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-left: 3px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
   transition:
     background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -24,41 +24,41 @@
 }
 
 .rl-item:hover {
-  background-color: var(--rl-surface-low, #F4EFF0);
+  background-color: var(--color-surface-container-low)
 }
 
 .rl-item--todo.rl-item--priority-high {
-  border-left-color: rgba(148, 65, 76, 0.65);
+  border-left-color: color-mix(in srgb, var(--color-primary) 65%, transparent)
 }
 
 .rl-item--todo.rl-item--priority-medium {
-  border-left-color: rgba(133, 83, 0, 0.55);
+  border-left-color: color-mix(in srgb, var(--color-warning) 55%, transparent)
 }
 
 .rl-item--todo.rl-item--priority-low {
-  border-left-color: rgba(2, 109, 66, 0.55);
+  border-left-color: color-mix(in srgb, var(--color-tertiary) 55%, transparent)
 }
 
 .rl-item--todo.rl-item--priority-none {
-  border-left-color: rgba(135, 114, 115, 0.25);
+  border-left-color: color-mix(in srgb, var(--color-outline) 25%, transparent)
 }
 
 .rl-item.rl-item--completed,
 .rl-item.rl-item--todo.rl-item--completed {
-  background-color: rgba(244, 239, 240, 0.65);
-  border-left-color: rgba(135, 114, 115, 0.6);
+  background-color: color-mix(in srgb, var(--color-surface-container-low) 65%, transparent);
+  border-left-color: color-mix(in srgb, var(--color-outline) 60%, transparent);
 }
 
 .rl-item--completed .rl-item__title,
 .rl-item--completed .rl-item__desc,
 .rl-item--completed .rl-item__due {
-  color: var(--rl-on-surface-variant, #544243);
+  color: var(--color-on-surface-variant);
   opacity: 0.72;
 }
 
 .rl-item--dragging {
   opacity: 0.92;
-  box-shadow: 0 10px 24px rgba(29, 27, 28, 0.14);
+  box-shadow: var(--shadow-popover);
   z-index: 20;
 }
 
@@ -76,7 +76,7 @@
   justify-content: center;
   padding: 2px;
   margin-top: 1px;
-  color: var(--rl-on-surface-variant, #544243);
+  color: var(--color-on-surface-variant);
   opacity: 0.45;
   cursor: grab;
   border-radius: 4px;
@@ -116,7 +116,7 @@
   height: 16px;
   margin: 3px 0 0;
   border-radius: 4px;
-  accent-color: var(--rl-primary, #94414C);
+  accent-color: var(--color-primary);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -132,7 +132,7 @@
   font-size: 15px;
   font-weight: 500;
   line-height: 1.4;
-  color: var(--rl-on-surface, #1D1B1C);
+  color: var(--color-on-surface);
   word-break: break-word;
 }
 
@@ -154,7 +154,7 @@
 .rl-item__desc {
   font-size: 13px;
   line-height: 1.45;
-  color: var(--rl-on-surface-variant, #544243);
+  color: var(--color-on-surface-variant);
   word-break: break-word;
 }
 
@@ -226,28 +226,28 @@
 }
 
 .rl-priority-badge--high {
-  color: var(--rl-primary, #94414C);
-  background-color: rgba(235, 220, 223, 0.45);
-  border-color: rgba(148, 65, 76, 0.25);
+  color: var(--color-primary);
+  background-color: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  border-color: color-mix(in srgb, var(--color-primary) 25%, transparent);
 }
 
 .rl-priority-badge--medium {
-  color: var(--rl-warning, #855300);
-  background-color: rgba(133, 83, 0, 0.08);
-  border-color: rgba(133, 83, 0, 0.25);
+  color: var(--color-warning);
+  background-color: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-warning) 25%, transparent);
 }
 
 .rl-priority-badge--low {
-  color: var(--rl-tertiary, #026D42);
-  background-color: rgba(2, 109, 66, 0.08);
-  border-color: rgba(2, 109, 66, 0.25);
+  color: var(--color-tertiary);
+  background-color: color-mix(in srgb, var(--color-tertiary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-tertiary) 25%, transparent);
 }
 
 .rl-item__due {
-  font-family: var(--rl-font-mono, 'Red Hat Mono', monospace);
+  font-family: var(--font-mono);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: var(--rl-primary, #94414C);
+  color: var(--color-primary);
   white-space: nowrap;
 }
 
@@ -259,4 +259,17 @@
   .rl-item__actions {
     margin-left: 0;
   }
+}
+
+.rl-item__created {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-outline);
+  margin-top: 2px;
+}
+
+.rl-item--completed .rl-item__created {
+  opacity: 0.72;
 }

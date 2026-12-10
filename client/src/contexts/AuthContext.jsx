@@ -15,7 +15,18 @@ import {
     deleteAccount as deleteAccountRequest,
 } from '../api/account.js';
 
+import { setCachedPreferences } from '../utils/preferenceStorage.js';
+
 const AuthContext = createContext(null);
+
+function cacheUserPreferences(user) {
+    if (!user?.id || !user?.settings) return;
+
+    setCachedPreferences(user.id, {
+        showCreationDates: user.settings.showCreationDates,
+        theme: user.settings.theme,
+    });
+}
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
@@ -28,9 +39,12 @@ export function AuthProvider({ children }) {
 
         try {
             const response = await getCurrentUser();
-            setUser(response.data.user);
+            const authenticatedUser = response.data.user;
 
-            return response.data.user;
+            setUser(authenticatedUser);
+            cacheUserPreferences(authenticatedUser);
+
+            return authenticatedUser;
         } catch (error) {
             if (error.status === 401) {
                 setUser(null);
@@ -46,13 +60,21 @@ export function AuthProvider({ children }) {
 
     const login = async (credentials) => {
         const response = await loginUser(credentials);
-        setUser(response.data.user);
+        const authenticatedUser = response.data.user;
+
+        setUser(authenticatedUser);
+        cacheUserPreferences(authenticatedUser);
+
         return response;
     };
 
     const register = async (userData) => {
         const response = await registerUser(userData);
-        setUser(response.data.user);
+        const authenticatedUser = response.data.user;
+
+        setUser(authenticatedUser);
+        cacheUserPreferences(authenticatedUser);
+
         return response;
     };
 
@@ -75,14 +97,26 @@ export function AuthProvider({ children }) {
 
     const updatePreferences = async (preferences) => {
         const response = await updatePreferencesRequest(preferences);
+        const updatedSettings = response.data.settings;
 
-        setUser((currentUser) => ({
-            ...currentUser,
-            settings: {
-                ...currentUser.settings,
-                ...response.data.settings,
-            },
-        }));
+        setUser((currentUser) => {
+            const updatedUser = {
+                ...currentUser,
+                settings: {
+                    ...currentUser.settings,
+                    ...updatedSettings,
+                },
+            };
+
+            cacheUserPreferences(updatedUser);
+
+            return updatedUser;
+        });
+
+        document.documentElement.setAttribute(
+            'data-theme',
+            updatedSettings.theme
+        );
 
         return response;
     };

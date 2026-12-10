@@ -56,24 +56,38 @@ export const updateDisplayName = async (req, res) => {
 
 export const updatePreferences = async (req, res) => {
     try {
-        const { showCreationDates } = req.body;
+        const { showCreationDates, theme } = req.body;
 
-        if (typeof showCreationDates !== 'boolean') {
+        const validThemes = [
+            'original-light',
+            'original-dark',
+            'greenRose-light',
+            'greenRose-dark',
+            'blueRose-light',
+            'blueRose-dark',
+            'monochrome-light',
+            'monochrome-dark',
+        ];
+
+        if (
+            typeof showCreationDates !== 'boolean' ||
+            typeof theme !== 'string' ||
+            !validThemes.includes(theme)
+        ) {
             return res.status(400).json({
                 success: false,
                 error: {
                     code: 'VALIDATION_ERROR',
-                    message: 'Please provide a valid value for show creation dates.',
+                    message: 'Please provide valid preference values.',
                 },
             });
         }
 
         const settings = await prisma.userSettings.update({
-            where: {
-                userId: req.user.id,
-            },
+            where: { userId: req.user.id },
             data: {
                 showCreationDates,
+                theme,
             },
             select: {
                 showCreationDates: true,
@@ -88,7 +102,6 @@ export const updatePreferences = async (req, res) => {
                 settings,
             },
         });
-
     } catch (error) {
         console.error('Update preferences error:', error);
 
@@ -101,6 +114,7 @@ export const updatePreferences = async (req, res) => {
         });
     }
 };
+
 
 const saveSession = (session) => {
     return new Promise((resolve, reject) => {
@@ -116,10 +130,8 @@ const saveSession = (session) => {
 
 export const getAppData = async (req, res) => {
     try {
-        // Initialize appData if it doesn't exist yet.
         req.session.appData ??= {};
 
-        // Add default values without overwriting existing session data.
         req.session.appData.lastSelectedListId ??= null;
 
         await saveSession(req.session);

@@ -1,5 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { useAuth } from '../../contexts/AuthContext';
 import Icon from '../common/Icon';
 import DropdownMenu from '../common/DropdownMenu';
 import './ListItem.css';
@@ -10,6 +11,17 @@ const PRIORITY_META = {
   MEDIUM: { label: 'Medium', modifier: 'medium' },
   LOW: { label: 'Low', modifier: 'low' },
 };
+
+function formatCreationDate(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
 
 function ListItemRow({
   item,
@@ -23,6 +35,9 @@ function ListItemRow({
   onEdit,
   onDelete,
 }) {
+  const { user } = useAuth();
+  const showCreationDates = Boolean(user?.settings?.showCreationDates);
+
   const normalizedType = String(listType || 'CHECK').toUpperCase();
   const isTodo = normalizedType === 'TODO';
   const isGeneral = normalizedType === 'GENERAL';
@@ -34,6 +49,11 @@ function ListItemRow({
   const priorityInfo = isTodo ? PRIORITY_META[priorityKey] : null;
   const rawDueDate = isTodo ? item.due_date ?? item.dueDate : null;
   const formattedDueDate = rawDueDate ? formatListItemDueDate(rawDueDate) : '';
+
+  const rawCreatedAt = item.created_at ?? item.createdAt;
+  const formattedCreatedAt = showCreationDates
+    ? formatCreationDate(rawCreatedAt)
+    : '';
 
   const rowClasses = [
     'rl-item',
@@ -74,6 +94,11 @@ function ListItemRow({
               {item.description && (
                 <span className="rl-item__desc">{item.description}</span>
               )}
+              {formattedCreatedAt && (
+                <span className="rl-item__created">
+                  Created {formattedCreatedAt}
+                </span>
+              )}
             </div>
           </div>
         ) : (
@@ -90,6 +115,11 @@ function ListItemRow({
               </span>
               {item.description && (
                 <span className="rl-item__desc">{item.description}</span>
+              )}
+              {formattedCreatedAt && (
+                <span className="rl-item__created">
+                  Created {formattedCreatedAt}
+                </span>
               )}
             </span>
           </label>

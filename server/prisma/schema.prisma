@@ -7,12 +7,6 @@ datasource db {
   provider = "postgresql"
 }
 
-enum Theme {
-  LIGHT
-  DARK
-  SYSTEM
-}
-
 enum ListType {
   TODO
   GENERAL
@@ -44,7 +38,7 @@ model UserSettings {
   id                String   @id @default(uuid()) @db.Uuid
   userId            String   @unique @map("user_id") @db.Uuid
   showCreationDates Boolean  @default(false) @map("show_creation_dates")
-  theme             Theme    @default(SYSTEM)
+  theme             String    @default("original-light")
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
