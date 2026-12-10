@@ -1,47 +1,86 @@
 import { useState, useEffect } from 'react';
 import MainModal from '../../common/MainModal';
 import Button from '../../common/Button';
+import SelectDropdown from '../../common/SelectDropdown';
 import {
   validateItemName,
   validateItemDescription,
   validateDueDate,
   createValidationError,
 } from '../../../utils/validation';
+import { partsToDate, getTodayDateString } from '../../../utils/dateTime';
 import './CreateItemModal.css';
+
+const PRIORITY_OPTIONS = [
+  { value: '', label: 'None' },
+  { value: 'LOW', label: 'Low' },
+  { value: 'MEDIUM', label: 'Medium' },
+  { value: 'HIGH', label: 'High' },
+];
 
 export default function CreateItemModal({
   isOpen,
   onClose,
   onSubmit,
-  listType = 'check',
+  listType = 'CHECK',
 }) {
-  const isTodo = listType === 'todo';
+  const normalizedType = String(listType || 'CHECK').toUpperCase();
+  const isTodo = normalizedType === 'TODO';
+  const isGeneral = normalizedType === 'GENERAL';
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [dueDate, setDueDate] = useState('');
   const [priority, setPriority] = useState('');
-
+  const [dueDate, setDueDate] = useState('');
+  const [dueTime, setDueTime] = useState('');
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
     if (isOpen) {
       setName('');
       setDescription('');
-      setDueDate('');
       setPriority('');
+      setDueDate('');
+      setDueTime('');
       setErrors({});
     }
   }, [isOpen]);
 
+  const clearFieldError = (field) => {
+    setErrors((currentErrors) => {
+      if (!currentErrors[field]) return currentErrors;
+
+      const updatedErrors = { ...currentErrors };
+      delete updatedErrors[field];
+      return updatedErrors;
+    });
+  };
+
+  const handleFieldChange = (field, value, setter) => {
+    setter(value);
+    clearFieldError(field);
+  };
+
+  const handleClearDueDate = () => {
+    setDueDate('');
+    setDueTime('');
+    clearFieldError('dueDate');
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    let isoDueDate = null;
+
+    if (isTodo && (dueDate || dueTime)) {
+      const resolvedDate = dueDate || getTodayDateString();
+      const resolvedTime = dueTime || '00:00';
+      const instant = partsToDate(resolvedDate, resolvedTime);
+      isoDueDate = instant ? instant.toISOString() : null;
+    }
+
     const validationErrors = {
-      name: createValidationError(
-        validateItemName(name),
-        'name'
-      ),
+      name: createValidationError(validateItemName(name), 'name'),
       description: createValidationError(
         validateItemDescription(description),
         'description'
@@ -50,7 +89,7 @@ export default function CreateItemModal({
 
     if (isTodo) {
       validationErrors.dueDate = createValidationError(
-        validateDueDate(dueDate || null),
+        validateDueDate(isoDueDate),
         'dueDate'
       );
     }
@@ -69,41 +108,27 @@ export default function CreateItemModal({
     };
 
     if (isTodo) {
-      itemData.dueDate = dueDate || null;
+      itemData.dueDate = isoDueDate;
       itemData.priority = priority || null;
     }
 
     onSubmit(itemData);
   };
 
-  const handleFieldChange = (field, value, setter) => {
-    setter(value);
-
-    setErrors((currentErrors) => {
-      if (!currentErrors[field]) return currentErrors;
-
-      const updatedErrors = { ...currentErrors };
-      delete updatedErrors[field];
-
-      return updatedErrors;
-    });
-  };
+  const modalTitle = isTodo || isGeneral ? 'Add item' : 'Add checklist item';
+  const namePlaceholder = isTodo
+    ? 'e.g., Audit responsive breakpoints'
+    : isGeneral
+      ? 'e.g., Milk, eggs, and sourdough'
+      : 'e.g., Pack passport and chargers';
 
   return (
-    <MainModal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={isTodo ? 'Add item' : 'Add checklist item'}
-    >
-      <form
-        className="rl-modal-form"
-        onSubmit={handleSubmit}
-        noValidate
-      >
+    <MainModal isOpen={isOpen} onClose={onClose} title={modalTitle}>
+      <form className="rl-modal-form" onSubmit={handleSubmit} noValidate>
         <div className="rl-modal-form__body">
           {isTodo && (
             <p className="rl-modal-form__subtitle">
-              Add a task with optional due date and priority.
+              Add a task with optional priority, due date, and time.
             </p>
           )}
 
@@ -114,14 +139,16 @@ export default function CreateItemModal({
             <input
               id="create-item-name"
               type="text"
-              placeholder="Add list name..."
+              placeholder={namePlaceholder}
               className="rl-input"
               value={name}
               onChange={(e) =>
                 handleFieldChange('name', e.target.value, setName)
               }
               aria-invalid={Boolean(errors.name)}
-              aria-describedby={errors.name ? 'create-item-name-error' : undefined}
+              aria-describedby={
+                errors.name ? 'create-item-name-error' : undefined
+              }
             />
 
             {errors.name && (
@@ -174,28 +201,77 @@ export default function CreateItemModal({
           </div>
 
           {isTodo && (
-            <div className="rl-field-row">
+            <>
+              <div className="rl-field">
+                <label
+                  htmlFor="create-item-priority"
+                  className="rl-field__label"
+                >
+                  Priority (Optional)
+                </label>
+                <SelectDropdown
+                  id="create-item-priority"
+                  ariaLabel="Priority"
+                  value={priority}
+                  onChange={setPriority}
+                  options={PRIORITY_OPTIONS}
+                />
+              </div>
+
               <div
                 className={`rl-field ${
                   errors.dueDate ? 'rl-field--error' : ''
                 }`}
               >
-                <label htmlFor="create-item-due" className="rl-field__label">
-                  Due Date (Optional)
+                <label
+                  htmlFor="create-item-due-date"
+                  className="rl-field__label"
+                >
+                  Due Date &amp; Time (Optional)
                 </label>
-                <input
-                  id="create-item-due"
-                  type="date"
-                  className="rl-input"
-                  value={dueDate}
-                  onChange={(e) =>
-                    handleFieldChange('dueDate', e.target.value, setDueDate)
-                  }
-                  aria-invalid={Boolean(errors.dueDate)}
-                  aria-describedby={
-                    errors.dueDate ? 'create-item-due-error' : undefined
-                  }
-                />
+
+                <div className="rl-due-group">
+                  <div className="rl-due-group__inputs">
+                    <input
+                      id="create-item-due-date"
+                      type="date"
+                      className="rl-due-group__input"
+                      value={dueDate}
+                      onChange={(e) =>
+                        handleFieldChange('dueDate', e.target.value, setDueDate)
+                      }
+                      aria-label="Due date"
+                      aria-invalid={Boolean(errors.dueDate)}
+                      aria-describedby={
+                        errors.dueDate ? 'create-item-due-error' : undefined
+                      }
+                    />
+
+                    <span className="rl-due-group__divider" aria-hidden="true" />
+
+                    <input
+                      id="create-item-due-time"
+                      type="time"
+                      className="rl-due-group__input rl-due-group__input--time"
+                      value={dueTime}
+                      onChange={(e) =>
+                        handleFieldChange('dueDate', e.target.value, setDueTime)
+                      }
+                      aria-label="Due time"
+                    />
+                  </div>
+
+                  {(dueDate || dueTime) && (
+                    <button
+                      type="button"
+                      className="rl-due-group__clear"
+                      onClick={handleClearDueDate}
+                      aria-label="Clear due date and time"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
 
                 {errors.dueDate && (
                   <p
@@ -207,27 +283,7 @@ export default function CreateItemModal({
                   </p>
                 )}
               </div>
-
-              <div className="rl-field">
-                <label
-                  htmlFor="create-item-priority"
-                  className="rl-field__label"
-                >
-                  Priority (Optional)
-                </label>
-                <select
-                  id="create-item-priority"
-                  className="rl-input"
-                  value={priority}
-                  onChange={(e) => setPriority(e.target.value)}
-                >
-                  <option value="">None</option>
-                  <option value="LOW">Low</option>
-                  <option value="MEDIUM">Medium</option>
-                  <option value="HIGH">High</option>
-                </select>
-              </div>
-            </div>
+            </>
           )}
         </div>
 

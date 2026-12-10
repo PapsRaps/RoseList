@@ -84,3 +84,133 @@
   background-color: var(--color-surface-container-low);
   border-top: 1px solid var(--color-outline-variant);
 }
+
+.rl-due-field__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rl-tz-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  background-color: #f4eff0;
+  border: 1px solid #dac1c1;
+  border-radius: 4px;
+  gap: 2px;
+}
+
+.rl-tz-toggle__btn {
+  border: none;
+  background: transparent;
+  color: #877273;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.rl-tz-toggle__btn:hover {
+  color: #453d3e;
+}
+
+.rl-tz-toggle__btn--active {
+  background-color: #ffffff;
+  color: #94414c;
+  box-shadow: 0 1px 2px rgba(69, 61, 62, 0.08);
+}
+
+.rl-due-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #ffffff;
+  border: 1px solid #dac1c1;
+  border-bottom: 2px solid #877273;
+  border-radius: 4px;
+  padding: 2px 8px;
+  gap: 8px;
+  transition: border-color 150ms ease;
+}
+
+.rl-due-group:focus-within {
+  border-color: #94414c;
+  border-bottom-color: #94414c;
+}
+
+.rl-field--error .rl-due-group {
+  border-color: #b3261e;
+}
+
+.rl-due-group__inputs {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 8px;
+}
+
+.rl-due-group__input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: #453d3e;
+  color-scheme: light;
+  font-family: inherit;
+  font-size: 0.875rem;
+  padding: 6px 2px;
+  outline: none;
+}
+
+.rl-due-group__input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.rl-due-group__input::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+.rl-due-group__divider {
+  width: 1px;
+  height: 18px;
+  background-color: #dac1c1;
+  flex-shrink: 0;
+}
+
+.rl-due-group__clear {
+  border: none;
+  background: transparent;
+  color: #877273;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 4px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.rl-due-group__clear:hover {
+  color: #94414c;
+  background-color: #f4eff0;
+}
+
+@media (max-width: 420px) {
+  .rl-due-group__inputs {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+
+  .rl-due-group__divider {
+    width: 100%;
+    height: 1px;
+  }
+}

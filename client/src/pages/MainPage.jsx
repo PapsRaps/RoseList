@@ -1,13 +1,20 @@
 import { useState } from 'react';
 import { useLists } from '../contexts/ListContext';
+
 import AccountLayout from '../layouts/AccountLayout';
 import AccountHeader from '../components/accountList/AccountHeader';
 import MainContentLoading from '../components/accountList/MainContentLoading';
 import MainContentError from '../components/accountList/MainContentError';
 import NoList from '../components/accountList/NoLists';
+import EmptyList from '../components/accountList/EmptyList';
+import ListContent from '../components/accountList/ListContent';
 import CreateListModal from '../components/modals/lists/CreateListModal';
 import EditListModal from '../components/modals/lists/EditListModal';
 import DeleteListModal from '../components/modals/lists/DeleteListModal';
+import CreateItemModal from '../components/modals/items/CreateItemModal';
+import EditItemModal from '../components/modals/items/EditItemModal';
+import DeleteItemModal from '../components/modals/items/DeleteItemModal';
+
 import Toast from '../components/common/Toast';
 import Sidebar from '../components/sidebar/Sidebar';
 import './MainPage.css';
@@ -15,12 +22,18 @@ import './MainPage.css';
 export default function MainPage() {
   const {
     lists,
+    selectedList,
     isLoadingLists,
     listsError,
     fetchLists,
     createList,
     updateList,
     deleteList,
+    createItem,
+    toggleItemCompletion,
+    reorderItems,
+    updateItem,
+  deleteItem,
   } = useLists();
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(
@@ -30,6 +43,7 @@ export default function MainPage() {
   const [createModalType, setCreateModalType] = useState(null);
   const [editingList, setEditingList] = useState(null);
   const [deletingList, setDeletingList] = useState(null);
+  const [isCreateItemModalOpen, setIsCreateItemModalOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
   const handleCreateList = async (listData) => {
@@ -78,6 +92,102 @@ export default function MainPage() {
     }
   };
 
+  const handleAddItem = () => {
+    if (!selectedList) return;
+    setIsCreateItemModalOpen(true);
+  };
+
+  const handleCreateItem = async (itemData) => {
+    if (!selectedList) return;
+
+    try {
+      await createItem(selectedList.id, itemData);
+      setIsCreateItemModalOpen(false);
+    } catch (error) {
+      setToast({
+        id: Date.now(),
+        type: 'error',
+        message: error.message || 'Could not add item.',
+      });
+    }
+  };
+
+  const handleQuickAdd = async (itemData) => {
+    if (!selectedList) return;
+
+    try {
+      await createItem(selectedList.id, itemData);
+    } catch (error) {
+      setToast({
+        id: Date.now(),
+        type: 'error',
+        message: error.message || 'Could not add item.',
+      });
+    }
+  };
+
+  const handleToggleItem = async (itemId) => {
+    if (!selectedList) return;
+
+    try {
+      await toggleItemCompletion(selectedList.id, itemId);
+    } catch (error) {
+      setToast({
+        id: Date.now(),
+        type: 'error',
+        message: error.message || 'Could not update item.',
+      });
+    }
+  };
+
+  const handleReorderItems = async (listId, itemIds) => {
+    try {
+      await reorderItems(listId, itemIds);
+    } catch (error) {
+      setToast({
+        id: Date.now(),
+        type: 'error',
+        message: error.message || 'Could not reorder items.',
+      });
+    }
+  };
+
+  const [editingItem, setEditingItem] = useState(null);
+const [deletingItem, setDeletingItem] = useState(null);
+
+const handleEditItem = (item) => {
+  setEditingItem(item);
+};
+
+const handleDeleteItem = (item) => {
+  setDeletingItem(item);
+};
+
+const handleUpdateItemSubmit = async (itemData) => {
+  if (!itemData?.id) return;
+
+  try {
+    const { id, ...payload } = itemData;
+    await updateItem(id, payload);
+    setEditingItem(null);
+    showToast('Item updated', 'success');
+  } catch (error) {
+    showToast(error.message || 'Could not update item.', 'error');
+  }
+};
+
+const handleDeleteItemConfirm = async (item) => {
+  if (!selectedList || !item) return;
+
+  try {
+    await deleteItem(selectedList.id, item.id);
+    setDeletingItem(null);
+    showToast('Item deleted', 'success');
+  } catch (error) {
+    showToast(error.message || 'Could not delete item.', 'error');
+  }
+};
+
   const headerContent = (
     <AccountHeader
       isSettingsOpen={isSettingsOpen}
@@ -107,6 +217,26 @@ export default function MainPage() {
     );
   } else if (lists.length === 0) {
     mainContent = <NoList onCreateList={(type) => setCreateModalType(type)} />;
+  } else if (selectedList && (selectedList.items?.length ?? 0) === 0) {
+    mainContent = (
+      <EmptyList
+        list={selectedList}
+        onAddItem={handleAddItem}
+        onEditList={(list) => setEditingList(list)}
+      />
+    );
+  } else if (selectedList) {
+    mainContent = (
+      <ListContent
+        list={selectedList}
+        onAddItem={handleAddItem}
+        onQuickAdd={handleQuickAdd}
+        onToggleItem={handleToggleItem}
+        onEditItem={handleEditItem}
+        onDeleteItem={handleDeleteItem}
+        onReorderItems={handleReorderItems}
+      />
+    );
   }
 
   return (
@@ -116,7 +246,7 @@ export default function MainPage() {
         header={headerContent}
         isSidebarCollapsed={isSidebarCollapsed}
         onCloseSidebar={() => setIsSidebarCollapsed(true)}
-        centered={!isLoadingLists}
+        centered={Boolean(listsError) || (!isLoadingLists && lists.length === 0)}
       >
         {mainContent}
       </AccountLayout>
@@ -141,6 +271,28 @@ export default function MainPage() {
         onClose={() => setDeletingList(null)}
         onConfirm={handleDeleteList}
       />
+
+      <CreateItemModal
+        isOpen={isCreateItemModalOpen}
+        listType={selectedList?.type || 'CHECK'}
+        onClose={() => setIsCreateItemModalOpen(false)}
+        onSubmit={handleCreateItem}
+      />
+
+      <EditItemModal
+            isOpen={Boolean(editingItem)}
+            onClose={() => setEditingItem(null)}
+            onSubmit={handleUpdateItemSubmit}
+            item={editingItem}
+            listType={selectedList?.type}
+        />
+
+        <DeleteItemModal
+            isOpen={Boolean(deletingItem)}
+            onClose={() => setDeletingItem(null)}
+            onConfirm={handleDeleteItemConfirm}
+            item={deletingItem}
+        />
 
       <Toast
         key={toast?.id}
