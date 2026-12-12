@@ -8,14 +8,25 @@ import accountRoutes from './routes/accountRoutes.js';
 import listRoutes from './routes/listRoutes.js';
 import itemRoutes from './routes/itemRoutes.js';
 
+import 'dotenv/config';
+import allowedOrigins from './config/allowedOrigins.js';
+import verifyOrigin from './middleware/verifyOrigin.js';
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(helmet());
 app.use(cors({
-    origin: 'http://localhost:5173',
+    origin(origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+
+        return callback(new Error('Origin not allowed by CORS'));
+    },
     credentials: true,
 }));
+app.use(verifyOrigin);
 app.use(express.json());
 app.use(sessionMiddleware);
 app.use('/api/auth', authRoutes);

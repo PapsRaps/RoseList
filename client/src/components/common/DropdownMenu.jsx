@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
-import './DropdownMenu.css';
+import './DropDownMenu.css';
 
 export default function DropdownMenu({
   items = [],

@@ -1,0 +1,91 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  runtime  = "cloudflare"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String    @id @default(uuid())
+  displayName  String    @map("display_name")
+  email        String
+  passwordHash String    @map("password_hash")
+  deleted      Boolean   @default(false)
+  deletedAt    DateTime? @map("deleted_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  settings UserSettings?
+  lists    List[]
+
+  @@map("users")
+}
+
+model UserSettings {
+  id                String   @id @default(uuid())
+  userId            String   @unique @map("user_id")
+  showCreationDates Boolean  @default(false) @map("show_creation_dates")
+  theme             String   @default("original-light")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@map("user_settings")
+}
+
+model List {
+  id          String    @id @default(uuid())
+  userId      String    @map("user_id")
+  name        String
+  description String?
+  type        String
+  deleted     Boolean   @default(false)
+  deletedAt   DateTime? @map("deleted_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items Item[]
+
+  @@index([userId])
+  @@map("lists")
+}
+
+model Item {
+  id          String    @id @default(uuid())
+  listId      String    @map("list_id")
+  name        String
+  description String?
+  isCompleted Boolean   @default(false) @map("is_completed")
+  dueDate     DateTime? @map("due_date")
+  priority    String?
+  position    Int       @default(0)
+  deleted     Boolean   @default(false)
+  deletedAt   DateTime? @map("deleted_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  list List @relation(fields: [listId], references: [id], onDelete: Restrict)
+
+  @@index([listId])
+  @@map("items")
+}
+
+model Session {
+  sid    String   @id
+  sess   String
+  expire DateTime
+
+  @@index([expire])
+  @@map("session")
+}
+
+model RateLimit {
+  key       String   @id
+  count     Int      @default(0)
+  expiresAt DateTime @map("expires_at")
+
+  @@index([expiresAt])
+  @@map("rate_limits")
+}
