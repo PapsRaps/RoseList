@@ -68,7 +68,7 @@ export default {
       const response = errorResponse(
 		500,
 		"SERVER_ERROR",
-		"An unexpected server error occurred."
+		"Something went wrong on our end. Please try again in a moment."
 		);
 
       return applySecurityHeaders(
@@ -136,7 +136,7 @@ async function handleRequest(request, env, sessionContext, body) {
     return errorResponse(
 		404,
 		"NOT_FOUND",
-		"The requested resource could not be found."
+		"We couldn't find what you're looking for."
 	);
   } finally {
     await prisma.$disconnect();

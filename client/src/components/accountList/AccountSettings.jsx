@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
+
 import Button from '../common/Button';
 import Icon from '../common/Icon';
 import SelectDropdown from '../common/SelectDropdown';
 import ToggleSwitch from '../common/ToggleSwitch';
+
 import EditDisplayNameModal from '../modals/accSettings/EditDisplayNameModal';
 import ChangePasswordModal from '../modals/accSettings/ChangePasswordModal';
 import DeleteAccountModal from '../modals/accSettings/DeleteAccountModal';
+
 import './AccountSettings.css';
+
+import { getErrorMessage } from '../../utils/errorMessages.js';
 
 const THEME_OPTIONS = [
   { value: 'original', label: 'Original' },
@@ -71,8 +76,8 @@ export default function AccountSettings({ onToast }) {
       await updatePreferences(nextPreferences);
     } catch (err) {
       onToast?.(
-        err?.message || 'Could not update preference. Please try again.',
-        'error'
+          getErrorMessage(err, "Couldn't save your preferences. Please try again."),
+          'error'
       );
     } finally {
       setSavingPref(null);
@@ -87,7 +92,9 @@ export default function AccountSettings({ onToast }) {
       setActiveModal(null);
       onToast?.('Display name updated.', 'success');
     } catch (err) {
-      setModalError(err?.message || 'Could not update display name.');
+      setModalError(
+        getErrorMessage(err, "Couldn't change your display name. Please try again.")
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -100,7 +107,9 @@ export default function AccountSettings({ onToast }) {
       await updatePassword({ currentPassword, newPassword });
       setActiveModal(null);
     } catch (err) {
-      setModalError(err?.message || 'Could not update password.');
+      setModalError(
+        getErrorMessage(err, "Couldn't change your password. Please try again.")
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -113,7 +122,9 @@ export default function AccountSettings({ onToast }) {
       await deleteAccount(currentPassword);
       setActiveModal(null);
     } catch (err) {
-      setModalError(err?.message || 'Could not delete account.');
+      setModalError(
+        getErrorMessage(err, "Couldn't delete your account. Please try again.")
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -359,7 +370,7 @@ export default function AccountSettings({ onToast }) {
                   <span className="rl-settings-row__label">Delete account</span>
                   <p className="rl-settings-row__desc">
                     Deactivate your account and sign out immediately.
-                    Confirmation with your current password is required.
+                    You'll need to enter your current password to confirm.
                   </p>
                 </div>
                 <div className="rl-settings-row__action">

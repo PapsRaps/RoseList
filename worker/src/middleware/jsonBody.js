@@ -34,7 +34,7 @@ export default async function parseJsonBody(request) {
         error: errorResponse(
           413,
           "PAYLOAD_TOO_LARGE",
-          "Request body exceeds the maximum allowed size."
+          "That's too much information to send at once. Try reducing the amount of text."
         ),
       };
     }
@@ -52,7 +52,7 @@ export default async function parseJsonBody(request) {
     const body = JSON.parse(text);
 
     if (body === null || typeof body !== "object") {
-      throw new SyntaxError("Invalid JSON body.");
+      throw new SyntaxError("We couldn't process your request. Please refresh the page and try again.");
     }
 
     return { body };
@@ -61,7 +61,7 @@ export default async function parseJsonBody(request) {
       error: errorResponse(
         400,
         "INVALID_JSON",
-        "Invalid JSON body."
+        "We couldn't process your request. Please refresh the page and try again."
       ),
     };
   }

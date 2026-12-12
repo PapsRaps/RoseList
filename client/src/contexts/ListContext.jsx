@@ -25,6 +25,8 @@ import {
 
 import { getAppData, updateAppData } from '../api/appDataApi.js';
 
+import { getErrorMessage } from '../utils/errorMessages.js';
+
 const ListContext = createContext(null);
 
 export function ListProvider({ children }) {
@@ -94,7 +96,9 @@ export function ListProvider({ children }) {
 
             return listsWithItems;
         } catch (error) {
-            setListsError(error.message);
+            setListsError(
+                getErrorMessage(error, "Couldn't load your lists. Please try again.")
+            );
             throw error;
         } finally {
             setIsLoadingLists(false);

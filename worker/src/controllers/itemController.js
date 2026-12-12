@@ -23,7 +23,7 @@ export async function createItem(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Invalid request body."
+        "We couldn't process your request. Please refresh the page and try again."
       );
     }
 
@@ -69,7 +69,7 @@ export async function createItem(context) {
       return errorResponse(
         404,
         "LIST_NOT_FOUND",
-        "The requested list could not be found."
+        "This list is no longer available. Try refreshing the page."
       );
     }
 
@@ -93,7 +93,7 @@ export async function createItem(context) {
         return errorResponse(
           400,
           "VALIDATION_ERROR",
-          "Please provide a valid priority.",
+          "Please choose a valid priority.",
           "priority"
         );
       }
@@ -144,7 +144,7 @@ export async function createItem(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while creating your item."
+      "Couldn't add your item. Please try again."
     );
   }
 }
@@ -170,7 +170,7 @@ export async function getItems(context) {
       return errorResponse(
         404,
         "LIST_NOT_FOUND",
-        "The requested list could not be found."
+        "This list is no longer available. Try refreshing the page."
       );
     }
 
@@ -203,7 +203,7 @@ export async function getItems(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while retrieving your items."
+      "Couldn't load your items. Please try again."
     );
   }
 }
@@ -222,7 +222,7 @@ export async function updateItem(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Invalid request body."
+        "We couldn't process your request. Please refresh the page and try again."
       );
     }
 
@@ -251,7 +251,7 @@ export async function updateItem(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Please provide valid fields to update."
+        "We couldn't save your changes. Please check your details and try again."
       );
     }
 
@@ -279,7 +279,7 @@ export async function updateItem(context) {
       return errorResponse(
         404,
         "ITEM_NOT_FOUND",
-        "The requested item could not be found."
+        "This item is no longer available. Try refreshing the page."
       );
     }
 
@@ -343,7 +343,7 @@ export async function updateItem(context) {
           return errorResponse(
             400,
             "VALIDATION_ERROR",
-            "Please provide a valid priority.",
+            "Please choose a valid priority.",
             "priority"
           );
         }
@@ -357,7 +357,7 @@ export async function updateItem(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Due date and priority are only available for To-do lists."
+        "Only To-do lists support due dates and priorities."
       );
     }
 
@@ -388,7 +388,7 @@ export async function updateItem(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while updating your item."
+      "Couldn't save your item changes. Please try again."
     );
   }
 }
@@ -407,7 +407,7 @@ export async function updateItemCompletion(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Invalid request body."
+        "We couldn't process your request. Please refresh the page and try again."
       );
     }
 
@@ -417,7 +417,7 @@ export async function updateItemCompletion(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Completion status must be true or false.",
+        "We couldn't update this item's completion status. Please try again.",
         "isCompleted"
       );
     }
@@ -446,7 +446,7 @@ export async function updateItemCompletion(context) {
       return errorResponse(
         404,
         "ITEM_NOT_FOUND",
-        "The requested item could not be found."
+        "This item is no longer available. Try refreshing the page."
       );
     }
 
@@ -454,7 +454,7 @@ export async function updateItemCompletion(context) {
       return errorResponse(
         400,
         "UNSUPPORTED_OPERATION",
-        "Completion tracking is not available for this list type."
+        "Items in General lists can't be marked as complete."
       );
     }
 
@@ -481,7 +481,7 @@ export async function updateItemCompletion(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while updating item completion."
+      "Couldn't update your item's completion status. Please try again."
     );
   }
 }
@@ -512,7 +512,7 @@ export async function deleteItem(context) {
       return errorResponse(
         404,
         "ITEM_NOT_FOUND",
-        "The requested item could not be found."
+        "This item is no longer available. Try refreshing the page."
       );
     }
 
@@ -535,7 +535,7 @@ export async function deleteItem(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while deleting your item."
+      "Couldn't delete your item. Please try again."
     );
   }
 }
@@ -554,7 +554,7 @@ export async function reorderItems(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Invalid request body."
+        "We couldn't process your request. Please refresh the page and try again."
       );
     }
 
@@ -568,7 +568,7 @@ export async function reorderItems(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Please provide a valid ordered list of item IDs.",
+        "We couldn't save the new item order. Try refreshing the page.",
         "itemIds"
       );
     }
@@ -589,7 +589,7 @@ export async function reorderItems(context) {
       return errorResponse(
         404,
         "LIST_NOT_FOUND",
-        "The requested list could not be found."
+        "This list is no longer available. Try refreshing the page."
       );
     }
 
@@ -597,7 +597,7 @@ export async function reorderItems(context) {
       return errorResponse(
         400,
         "UNSUPPORTED_OPERATION",
-        "Manual reordering is not available for To-do lists."
+        "To-do lists are sorted automatically and can't be rearranged manually."
       );
     }
 
@@ -627,7 +627,7 @@ export async function reorderItems(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "The ordered item IDs must include every active item in this list exactly once.",
+        "Your list may have changed. Refresh the page before rearranging your items again.",
         "itemIds"
       );
     }
@@ -673,7 +673,7 @@ export async function reorderItems(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while reordering your items."
+      "Couldn't save your new item order. Please try again."
     );
   }
 }

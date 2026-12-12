@@ -115,14 +115,14 @@ export const loginLimiter = createRateLimiter({
   name: "login",
   limit: 10,
   code: "TOO_MANY_REQUESTS",
-  message: "Too many login attempts. Please try again later.",
+  message: "You've tried to sign in too many times. Please wait a few minutes before trying again.",
 });
 
 export const failedLoginLimiter = createRateLimiter({
   name: "failed-login",
   limit: 5,
   code: "TOO_MANY_FAILED_LOGINS",
-  message: "Too many failed login attempts. Please try again later.",
+  message: "Too many incorrect sign-in attempts. Please wait a few minutes before trying again.",
   failedOnly: true,
 });
 
@@ -130,5 +130,5 @@ export const registerLimiter = createRateLimiter({
   name: "register",
   limit: 5,
   code: "TOO_MANY_REQUESTS",
-  message: "Too many registration attempts. Please try again later.",
+  message: "You've tried to create an account too many times. Please wait a few minutes before trying again.",
 });

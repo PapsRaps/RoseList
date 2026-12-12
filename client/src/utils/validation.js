@@ -4,14 +4,14 @@ const countCharacters = (value) => {
 
 export const validateItemName = (value) => {
   if (typeof value !== 'string') {
-    return 'Item name is required.';
+    return 'Please enter a name for your item.';
   }
 
   const name = value.trim();
   const length = countCharacters(name);
 
   if (length < 1 || length > 100) {
-    return 'Item name must be between 1 and 100 characters.';
+    return 'Please enter an item name between 1 and 100 characters.';
   }
 
   return null;
@@ -23,11 +23,11 @@ export const validateItemDescription = (value) => {
   }
 
   if (typeof value !== 'string') {
-    return 'Item description must be text.';
+    return 'Please enter a valid description for your item.';
   }
 
   if (countCharacters(value.trim()) > 1000) {
-    return 'Item description must not exceed 1000 characters.';
+    return 'Please keep your item description within 1,000 characters.';
   }
 
   return null;
@@ -39,13 +39,13 @@ export const validateDueDate = (value) => {
   }
 
   if (typeof value !== 'string' || value.trim() === '') {
-    return 'Due date must be a valid date and time.';
+    return 'Please choose a valid date and time.';
   }
 
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
-    return 'Due date must be a valid date and time.';
+    return 'Please choose a valid date and time.';
   }
 
   return null;
@@ -53,14 +53,14 @@ export const validateDueDate = (value) => {
 
 export const validateDisplayName = (value) => {
     if (typeof value !== 'string') {
-        return 'Display name is required.';
+        return 'Please enter your display name.';
     }
 
     const name = value.trim();
     const length = countCharacters(name);
 
     if (length < 1 || length > 32) {
-        return 'Display name must be between 1 and 32 characters.';
+        return 'Your display name must be between 1 and 32 characters.';
     }
 
     return null;
@@ -68,13 +68,13 @@ export const validateDisplayName = (value) => {
 
 export const validateEmail = (value) => {
     if (typeof value !== 'string') {
-        return 'Email address is required.';
+        return 'Please enter your email address.';
     }
 
     const email = value.trim();
 
     if (email.length > 254) {
-        return 'Email address must not exceed 254 characters.';
+        return 'Your email address is too long. Use no more than 254 characters.';
     }
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -94,7 +94,7 @@ export const validatePassword = (value) => {
     const length = countCharacters(value);
 
     if (length < 6 || length > 128) {
-        return 'Password must be between 6 and 128 characters.';
+        return 'Your password must be between 6 and 128 characters.';
     }
 
     return null;

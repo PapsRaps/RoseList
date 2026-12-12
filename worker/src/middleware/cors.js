@@ -7,7 +7,7 @@ export function handleCors(request, allowedOrigins) {
     return errorResponse(
       403,
       "ORIGIN_NOT_ALLOWED",
-      "Origin not allowed by CORS."
+      "We couldn't verify your request. Please refresh the page and try again."
     );
   }
 

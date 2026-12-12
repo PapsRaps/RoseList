@@ -35,7 +35,7 @@ export async function register(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Invalid request body."
+        "We couldn't process your request. Please refresh the page and try again."
       );
     }
 
@@ -54,7 +54,7 @@ export async function register(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "All registration fields must be text values."
+        "Please check your registration details and try again."
       );
     }
 
@@ -122,7 +122,7 @@ export async function register(context) {
       return errorResponse(
         409,
         "EMAIL_ALREADY_EXISTS",
-        "An account with this email already exists."
+        "This email is already registered. Try signing in instead."
       );
     }
 
@@ -169,7 +169,7 @@ export async function register(context) {
       return errorResponse(
         409,
         "EMAIL_ALREADY_EXISTS",
-        "An account with this email already exists."
+        "This email is already registered. Try signing in instead."
       );
     }
 
@@ -178,7 +178,7 @@ export async function register(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while creating your account."
+      "Couldn't create your account. Please try again."
     );
   }
 }
@@ -191,7 +191,7 @@ export async function login(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Invalid request body."
+        "We couldn't process your request. Please refresh the page and try again."
       );
     }
 
@@ -204,7 +204,7 @@ export async function login(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Email and password must be text values."
+        "Please enter your email and password again."
       );
     }
 
@@ -212,7 +212,7 @@ export async function login(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Email and password are required."
+        "Please enter your email and password."
       );
     }
 
@@ -231,7 +231,7 @@ export async function login(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Remember Me must be a boolean value.",
+        "We couldn't process your sign-in details. Please refresh the page and try again.",
         "rememberMe"
       );
     }
@@ -257,7 +257,7 @@ export async function login(context) {
       return errorResponse(
         401,
         "INVALID_CREDENTIALS",
-        "Invalid email or password."
+        "The email or password you entered is incorrect."
       );
     }
 
@@ -285,7 +285,7 @@ export async function login(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while logging in."
+      "Couldn't sign you in. Please try again."
     );
   }
 }
@@ -315,7 +315,7 @@ export async function getCurrentUser(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while retrieving your account."
+      "Couldn't load your account. Please try again."
     );
   }
 }
@@ -343,7 +343,7 @@ export async function logout(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while logging out."
+      "Couldn't sign you out. Please try again."
     );
   }
 }

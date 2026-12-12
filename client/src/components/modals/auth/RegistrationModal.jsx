@@ -1,10 +1,14 @@
 import { useState } from 'react';
+
 import MainModal from '../../common/MainModal';
 import Button from '../../common/Button';
 import Icon from '../../common/Icon';
+
 import './AuthModal.css';
 
 import { validateDisplayName, validateEmail, validatePassword, validateConfirmPassword, createValidationError } from '../../../utils/validation.js';
+
+import { getErrorMessage } from '../../../utils/errorMessages.js';
 
 export default function RegistrationModal({ isOpen, onClose, onSwitchToLogin, onSubmit }) {
     const [displayName, setDisplayName] = useState('');
@@ -81,7 +85,9 @@ export default function RegistrationModal({ isOpen, onClose, onSwitchToLogin, on
                 confirmPassword,
             });
         } catch (error) {
-            setAuthError(error.message);
+            setAuthError(
+                getErrorMessage(error, "Couldn't create your account. Please try again.")
+            );
         } finally {
             setIsSubmitting(false);
         }

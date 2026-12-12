@@ -29,7 +29,7 @@ export async function createList(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Please provide a valid list type.",
+        "Please choose a valid list type.",
         "type"
       );
     }
@@ -110,7 +110,7 @@ export async function getLists(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while retrieving your lists."
+      "Couldn't load your lists. Please try again."
     );
   }
 }
@@ -140,7 +140,7 @@ export async function getList(context) {
       return errorResponse(
         404,
         "LIST_NOT_FOUND",
-        "The requested list could not be found."
+        "This list is no longer available. Try refreshing the page."
       );
     }
 
@@ -155,7 +155,7 @@ export async function getList(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while retrieving your list."
+      "Couldn't load your list. Please try again."
     );
   }
 }
@@ -171,7 +171,7 @@ export async function updateList(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Please provide at least one field to update."
+        "Make a change before saving."
       );
     }
 
@@ -214,7 +214,7 @@ export async function updateList(context) {
       return errorResponse(
         404,
         "LIST_NOT_FOUND",
-        "The requested list could not be found."
+        "This list is no longer available. Try refreshing the page."
       );
     }
 
@@ -253,7 +253,7 @@ export async function updateList(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while updating your list."
+      "Couldn't save your list changes. Please try again."
     );
   }
 }
@@ -276,7 +276,7 @@ export async function deleteList(context) {
       return errorResponse(
         404,
         "LIST_NOT_FOUND",
-        "The requested list could not be found."
+        "This list is no longer available. Try refreshing the page."
       );
     }
 
@@ -303,7 +303,7 @@ export async function deleteList(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while deleting your list."
+      "Couldn't delete your list. Please try again."
     );
   }
 }

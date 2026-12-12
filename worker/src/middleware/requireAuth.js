@@ -16,7 +16,7 @@ export default async function requireAuth(
           success: false,
           error: {
             code: "UNAUTHENTICATED",
-            message: "You must be logged in to access this resource.",
+            message: "Please sign in to continue.",
           },
         },
         { status: 401 }
@@ -68,7 +68,7 @@ export default async function requireAuth(
         success: false,
         error: {
           code: "SERVER_ERROR",
-          message: "Something went wrong while authenticating your request.",
+          message: "We couldn't verify your account right now. Please try again.",
         },
       },
       { status: 500 }

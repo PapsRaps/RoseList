@@ -13,7 +13,7 @@ export default function verifyOrigin(request, allowedOrigins) {
     return errorResponse(
       403,
       "ORIGIN_NOT_ALLOWED",
-      "Request origin not allowed."
+      "We couldn't verify your request. Please refresh the page and try again."
     );
   }
 

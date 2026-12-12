@@ -17,6 +17,8 @@ import {
 
 import { setCachedPreferences } from '../utils/preferenceStorage.js';
 
+import { getErrorMessage } from '../utils/errorMessages.js';
+
 const AuthContext = createContext(null);
 
 function cacheUserPreferences(user) {
@@ -51,7 +53,13 @@ export function AuthProvider({ children }) {
                 return null;
             }
 
-            setAuthError(error.message);
+            setAuthError(
+                getErrorMessage(
+                    error,
+                    "Couldn't load your account. Please try again."
+                )
+            );
+
             return null;
         } finally {
             setIsLoading(false);

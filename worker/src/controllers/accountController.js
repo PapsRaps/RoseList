@@ -58,7 +58,7 @@ export async function updateDisplayName(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while updating your display name."
+      "Couldn't change your display name. Please try again."
     );
   }
 }
@@ -88,7 +88,7 @@ export async function updatePreferences(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Please provide valid preference values."
+        "We couldn't save your preferences. Please check your settings and try again."
       );
     }
 
@@ -116,7 +116,7 @@ export async function updatePreferences(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while updating your preferences."
+      "Couldn't save your preferences. Please try again."
     );
   }
 }
@@ -138,7 +138,7 @@ export async function getAppData(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while retrieving your app data."
+      "Couldn't restore your previous list selection. Please try again."
     );
   }
 }
@@ -164,7 +164,7 @@ export async function updateAppData(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Please provide a valid last selected list ID."
+        "We couldn't save your selected list. Please try again."
       );
     }
 
@@ -184,7 +184,7 @@ export async function updateAppData(context) {
         return errorResponse(
           404,
           "LIST_NOT_FOUND",
-          "The selected list could not be found."
+          "This list is no longer available. Try refreshing the page."
         );
       }
     }
@@ -204,7 +204,7 @@ export async function updateAppData(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while updating your app data."
+      "Couldn't save your selected list. Please try again."
     );
   }
 }
@@ -223,7 +223,7 @@ export async function updatePassword(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Please provide your current password and a new password."
+        "Please enter your current password and a new password."
       );
     }
 
@@ -251,7 +251,7 @@ export async function updatePassword(context) {
       return errorResponse(
         404,
         "USER_NOT_FOUND",
-        "User account could not be found."
+        "We couldn't find your account. Please try signing in again."
       );
     }
 
@@ -311,7 +311,7 @@ export async function updatePassword(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while changing your password."
+      "Couldn't change your password. Please try again."
     );
   }
 }
@@ -329,7 +329,7 @@ export async function deleteAccount(context) {
       return errorResponse(
         400,
         "VALIDATION_ERROR",
-        "Please provide your current password."
+        "Please enter your current password."
       );
     }
 
@@ -346,7 +346,7 @@ export async function deleteAccount(context) {
       return errorResponse(
         404,
         "USER_NOT_FOUND",
-        "User account could not be found."
+        "We couldn't find your account. Please try signing in again."
       );
     }
 
@@ -392,7 +392,7 @@ export async function deleteAccount(context) {
     return errorResponse(
       500,
       "SERVER_ERROR",
-      "Something went wrong while deleting your account."
+      "Couldn't delete your account. Please try again."
     );
   }
 }

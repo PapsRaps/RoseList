@@ -27,7 +27,7 @@ export default function DeleteAccountModal({
     e.preventDefault();
 
     if (!currentPassword) {
-      setFieldError('Current password is required to delete your account.');
+      setFieldError('Please enter your current password to delete your account.');
       return;
     }
 

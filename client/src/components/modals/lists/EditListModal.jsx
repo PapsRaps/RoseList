@@ -41,14 +41,14 @@ export default function EditListModal({
     const trimmedDescription = description.trim();
 
     if (!trimmedName) {
-      newErrors.name = { message: 'List name is required.' };
+      newErrors.name = { message: 'Please enter a name for your list.' };
     } else if (trimmedName.length > 100) {
-      newErrors.name = { message: 'List name must be 100 characters or less.' };
+      newErrors.name = { message: 'Please keep your list name within 100 characters.' };
     }
 
     if (trimmedDescription.length > 500) {
       newErrors.description = {
-        message: 'Description must be 500 characters or less.',
+        message: 'Please keep your list description within 500 characters.',
       };
     }
 

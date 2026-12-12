@@ -21,6 +21,8 @@ import Toast from '../components/common/Toast';
 import Sidebar from '../components/sidebar/Sidebar';
 import './MainPage.css';
 
+import { getErrorMessage } from '../utils/errorMessages.js';
+
 export default function MainPage() {
   const {
     lists,
@@ -64,7 +66,9 @@ export default function MainPage() {
       setCreateModalType(null);
       showToast('List created.', 'success');
     } catch (error) {
-      showToast(error.message || 'Could not create list.', 'error');
+      showToast(
+        getErrorMessage(error, "Couldn't create your list. Please try again."), 'error'
+      );
     }
   };
 
@@ -74,7 +78,9 @@ export default function MainPage() {
       setEditingList(null);
       showToast('List updated.', 'success');
     } catch (error) {
-      showToast(error.message || 'Could not update list.', 'error');
+      showToast(
+        getErrorMessage(error, "Couldn't save your list changes. Please try again."), 'error'
+      );
     }
   };
 
@@ -86,7 +92,9 @@ export default function MainPage() {
       setDeletingList(null);
       showToast('List deleted.', 'success');
     } catch (error) {
-      showToast(error.message || 'Could not delete list.', 'error');
+      showToast(
+        getErrorMessage(error, "Couldn't delete your list. Please try again."), 'error'
+      );
     }
   };
 
@@ -103,7 +111,9 @@ export default function MainPage() {
       setIsCreateItemModalOpen(false);
       showToast('Item added.', 'success');
     } catch (error) {
-      showToast(error.message || 'Could not add item.', 'error');
+      showToast(
+        getErrorMessage(error, "Couldn't add your item. Please try again."), 'error'
+      );
     }
   };
 
@@ -113,7 +123,9 @@ export default function MainPage() {
     try {
       await createItem(selectedList.id, itemData);
     } catch (error) {
-      showToast(error.message || 'Could not add item.', 'error');
+      showToast(
+        getErrorMessage(error, "Couldn't add your item. Please try again."), 'error'
+      );
     }
   };
 
@@ -123,7 +135,9 @@ export default function MainPage() {
     try {
       await toggleItemCompletion(selectedList.id, itemId);
     } catch (error) {
-      showToast(error.message || 'Could not update item.', 'error');
+      showToast(
+        getErrorMessage(error, "Couldn't update your item's completion status. Please try again."), 'error'
+      );
     }
   };
 
@@ -131,7 +145,9 @@ export default function MainPage() {
     try {
       await reorderItems(listId, itemIds);
     } catch (error) {
-      showToast(error.message || 'Could not reorder items.', 'error');
+      showToast(
+        getErrorMessage(error, "Couldn't save your new item order. Please try again."), 'error'
+      );
     }
   };
 
@@ -151,7 +167,9 @@ export default function MainPage() {
       await updateItem(id, payload);
       setEditingItem(null);
     } catch (error) {
-      showToast(error.message || 'Could not update item.', 'error');
+      showToast(
+        getErrorMessage(error, "Couldn't save your item changes. Please try again."), 'error'
+      );
     }
   };
 
@@ -163,7 +181,9 @@ export default function MainPage() {
       setDeletingItem(null);
       showToast('Item deleted.', 'success');
     } catch (error) {
-      showToast(error.message || 'Could not delete item.', 'error');
+      showToast(
+        getErrorMessage(error, "Couldn't delete your item. Please try again."), 'error'
+      );
     }
   };
 

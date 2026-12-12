@@ -51,7 +51,7 @@ export default function ChangePasswordModal({
     e.preventDefault();
 
     const nextErrors = {
-      currentPassword: !currentPassword ? 'Current password is required.' : '',
+      currentPassword: !currentPassword ? 'Please enter your current password.' : '',
       newPassword: validatePassword(newPassword) || '',
       confirmPassword:
         validateConfirmPassword(newPassword, confirmPassword) || '',
@@ -74,7 +74,7 @@ export default function ChangePasswordModal({
       <form className="rl-modal-form" onSubmit={handleSubmit} noValidate>
         <div className="rl-modal-form__body">
           <p className="rl-modal-form__confirm-text">
-            Updating your password signs out all active sessions across devices.
+            Changing your password will sign you out on all your devices.
           </p>
 
           {error && (

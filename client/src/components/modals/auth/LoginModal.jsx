@@ -1,9 +1,14 @@
 import { useState } from 'react';
+
 import MainModal from '../../common/MainModal';
 import Button from '../../common/Button';
 import Icon from '../../common/Icon';
+
 import './AuthModal.css';
+
 import { validateEmail, validatePassword, createValidationError } from '../../../utils/validation.js';
+
+import { getErrorMessage } from '../../../utils/errorMessages.js';
 
 export default function LoginModal({ isOpen, onClose, onSwitchToSignup, onSubmit }) {
     const [email, setEmail] = useState('');
@@ -63,7 +68,9 @@ export default function LoginModal({ isOpen, onClose, onSwitchToSignup, onSubmit
                 rememberMe,
             });
         } catch (error) {
-            setAuthError(error.message);
+            setAuthError(
+                getErrorMessage(error, "Couldn't sign you in. Please try again.")
+            );
         } finally {
             setIsSubmitting(false);
         }
