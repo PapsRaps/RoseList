@@ -19,6 +19,8 @@ import itemRoutes from "./routes/itemRoutes.js";
 
 import { errorResponse } from "./utils/response.js";
 
+import { cleanupExpiredRecords } from "./lib/cleanup.js";
+
 export default {
   async fetch(request, env) {
     let allowedOrigins = [];
@@ -74,6 +76,17 @@ export default {
       return applySecurityHeaders(
         applyCorsHeaders(request, response, allowedOrigins)
       );
+    }
+  },
+
+  async scheduled(controller, env) {
+    try {
+        const result = await cleanupExpiredRecords(env.DB);
+
+        console.log("Database cleanup completed:", result);
+    } catch (error) {
+        console.error("Database cleanup failed:", error);
+        throw error;
     }
   },
 };

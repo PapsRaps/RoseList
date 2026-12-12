@@ -18,7 +18,10 @@
 			"database_id": "73e4bd0a-095c-4460-9ec9-ee654a7c6437",
 			"migrations_dir": "prisma/migrations"
 		}
-	]
+	],
+	"triggers": {
+		"crons": ["0 20 * * *"]
+	},
 	/**
 	 * Smart Placement
 	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
