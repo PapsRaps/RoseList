@@ -17,6 +17,8 @@ import accountRoutes from "./routes/accountRoutes.js";
 import listRoutes from "./routes/listRoutes.js";
 import itemRoutes from "./routes/itemRoutes.js";
 
+import { errorResponse } from "./utils/response.js";
+
 export default {
   async fetch(request, env) {
     let allowedOrigins = [];
@@ -63,16 +65,11 @@ export default {
     } catch (error) {
       console.error("Unhandled request error:", error);
 
-      const response = Response.json(
-        {
-          success: false,
-          error: {
-            code: "SERVER_ERROR",
-            message: "An unexpected server error occurred.",
-          },
-        },
-        { status: 500 }
-      );
+      const response = errorResponse(
+		500,
+		"SERVER_ERROR",
+		"An unexpected server error occurred."
+		);
 
       return applySecurityHeaders(
         applyCorsHeaders(request, response, allowedOrigins)
@@ -136,7 +133,11 @@ async function handleRequest(request, env, sessionContext, body) {
       });
     }
 
-    return new Response("Not Found", { status: 404 });
+    return errorResponse(
+		404,
+		"NOT_FOUND",
+		"The requested resource could not be found."
+	);
   } finally {
     await prisma.$disconnect();
   }

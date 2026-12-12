@@ -9,6 +9,8 @@ import {
 
 import requireAuth from "../middleware/requireAuth.js";
 
+import { errorResponse } from "../utils/response.js";
+
 export default async function itemRoutes(context) {
   const { request, session, prisma, env, secure } = context;
   const url = new URL(request.url);
@@ -90,5 +92,9 @@ export default async function itemRoutes(context) {
         }
     }
 
-  return new Response("Not Found", { status: 404 });
+  return errorResponse(
+    404,
+    "NOT_FOUND",
+    "The requested resource could not be found."
+  );
 }

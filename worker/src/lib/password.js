@@ -1,4 +1,6 @@
 const ITERATIONS = 5000;
+const SUPPORTED_ITERATIONS = new Set([5000, ITERATIONS]);
+
 const SALT_LENGTH = 32;
 const HASH_LENGTH = 32;
 const VERSION = "v1";
@@ -97,10 +99,13 @@ export async function verifyPassword(password, storedHash, pepper) {
 
   const [version, algorithm, iterations, saltHex, hashHex] = parts;
 
+  const iterationCount = Number(iterations);
+
   if (
     version !== VERSION ||
     algorithm !== "pbkdf2-sha256" ||
-    iterations !== String(ITERATIONS) ||
+    !/^[1-9]\d*$/.test(iterations) ||
+    !SUPPORTED_ITERATIONS.has(iterationCount) ||
     !/^[a-f0-9]{64}$/i.test(saltHex) ||
     !/^[a-f0-9]{64}$/i.test(hashHex)
   ) {
@@ -114,7 +119,7 @@ export async function verifyPassword(password, storedHash, pepper) {
     password,
     pepper,
     salt,
-    Number(iterations)
+    iterationCount
   );
 
   return crypto.subtle.timingSafeEqual(

@@ -33,7 +33,10 @@ export default async function sessionMiddleware(
     JSON.stringify(session.data) !== originalData;
 
   const cookie = sessionChanged
-    ? await saveSession(env, session, { secure })
+    ? await saveSession(env, session, {
+        secure,
+        originalData: JSON.parse(originalData),
+      })
     : await touchSession(env, session, { secure });
 
   if (!cookie) {

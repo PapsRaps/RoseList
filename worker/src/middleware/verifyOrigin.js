@@ -1,3 +1,5 @@
+import { errorResponse } from "../utils/response.js";
+
 const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
 
 export default function verifyOrigin(request, allowedOrigins) {
@@ -8,11 +10,10 @@ export default function verifyOrigin(request, allowedOrigins) {
   const origin = request.headers.get("Origin");
 
   if (!origin || !allowedOrigins.includes(origin)) {
-    return Response.json(
-      {
-        message: "Request origin not allowed.",
-      },
-      { status: 403 }
+    return errorResponse(
+      403,
+      "ORIGIN_NOT_ALLOWED",
+      "Request origin not allowed."
     );
   }
 

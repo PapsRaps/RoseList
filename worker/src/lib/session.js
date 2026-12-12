@@ -124,6 +124,7 @@ export function getSessionCookie(request) {
 
 
 const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
+const SESSION_REFRESH_INTERVAL_SECONDS = 15 * 60;
 
 /**
  * Creates a new session record in D1.
@@ -169,30 +170,69 @@ export async function getSession(db, sessionId) {
   }
 
   try {
-    return JSON.parse(result.sess);
+    return {
+      data: JSON.parse(result.sess),
+      expiresAt: result.expire,
+    };
   } catch {
-    // Remove malformed session data.
     await deleteSession(db, sessionId);
     return null;
   }
 }
 
 /**
- * Updates session data and refreshes its expiration.
+ * Updates changed session properties and refreshes expiration.
  */
-export async function updateSession(db, sessionId, sessionData) {
+export async function updateSession(
+  db,
+  sessionId,
+  sessionData,
+  originalData
+) {
   const now = new Date();
 
   const expiresAt = new Date(
     now.getTime() + SESSION_TTL_SECONDS * 1000
   ).toISOString();
 
+  const changes = [];
+
+  if (
+    sessionData.lastAccessedListId !==
+    originalData.lastAccessedListId
+  ) {
+    changes.push([
+      "$.lastAccessedListId",
+      sessionData.lastAccessedListId ?? null,
+    ]);
+  }
+
+  if (
+    sessionData.appData?.lastSelectedListId !==
+    originalData.appData?.lastSelectedListId
+  ) {
+    changes.push([
+      "$.appData.lastSelectedListId",
+      sessionData.appData?.lastSelectedListId ?? null,
+    ]);
+  }
+
+  let sessionExpression = "sess";
+  const values = [];
+
+  for (const [path, value] of changes) {
+    sessionExpression = `json_set(${sessionExpression}, ?, ?)`;
+
+    values.push(path, value);
+  }
+
   const result = await db.prepare(`
     UPDATE session
-    SET sess = ?, expire = ?
+    SET sess = ${sessionExpression},
+        expire = ?
     WHERE sid = ? AND expire > ?
   `).bind(
-    JSON.stringify(sessionData),
+    ...values,
     expiresAt,
     sessionId,
     now.toISOString()
@@ -273,13 +313,14 @@ export async function loadSession(request, env) {
 
   if (!sessionId) return null;
 
-  const data = await getSession(env.DB, sessionId);
+  const session = await getSession(env.DB, sessionId);
 
-  if (!data) return null;
+  if (!session) return null;
 
   return {
     id: sessionId,
-    data,
+    data: session.data,
+    expiresAt: session.expiresAt,
   };
 }
 
@@ -325,12 +366,13 @@ export async function startSession(
 export async function saveSession(
   env,
   session,
-  { secure = false } = {}
+  { secure = false, originalData } = {}
 ) {
   const result = await updateSession(
     env.DB,
     session.id,
-    session.data
+    session.data,
+    originalData
   );
 
   if (!result.updated) {
@@ -373,6 +415,17 @@ export async function touchSession(
 ) {
   const now = new Date();
 
+  const refreshThreshold = new Date(
+    now.getTime() +
+    (SESSION_TTL_SECONDS -
+      SESSION_REFRESH_INTERVAL_SECONDS) * 1000
+  ).toISOString();
+
+  // Skip refreshing recently updated sessions.
+  if (session.expiresAt > refreshThreshold) {
+    return null;
+  }
+
   const expiresAt = new Date(
     now.getTime() + SESSION_TTL_SECONDS * 1000
   ).toISOString();
@@ -380,11 +433,14 @@ export async function touchSession(
   const result = await env.DB.prepare(`
     UPDATE session
     SET expire = ?
-    WHERE sid = ? AND expire > ?
+    WHERE sid = ?
+      AND expire > ?
+      AND expire <= ?
   `).bind(
     expiresAt,
     session.id,
-    now.toISOString()
+    now.toISOString(),
+    refreshThreshold
   ).run();
 
   if (result.meta.changes === 0) {

@@ -3,8 +3,24 @@ import {
   decrementRateLimit,
 } from "../lib/rateLimit.js";
 
+import ipaddr from "ipaddr.js";
+
 function getClientIp(request) {
-  return request.headers.get("CF-Connecting-IP") || "unknown";
+  const rawIp = request.headers.get("CF-Connecting-IP");
+
+  if (!rawIp || !ipaddr.isValid(rawIp)) {
+    return "unknown";
+  }
+
+  const address = ipaddr.process(rawIp);
+
+  if (address.kind() === "ipv4") {
+    return address.toString();
+  }
+
+  return `${ipaddr.IPv6.networkAddressFromCIDR(
+    `${address.toString()}/56`
+  ).toString()}/56`;
 }
 
 function createRateLimiter({
@@ -22,6 +38,50 @@ function createRateLimiter({
 
     const counter = await incrementRateLimit(env.DB, key);
 
+    let currentCount = counter.count;
+    let response;
+
+    try {
+      if (counter.count > limit) {
+        const reset = Math.max(
+          0,
+          Math.ceil(
+            (new Date(counter.expires_at).getTime() - Date.now()) / 1000
+          )
+        );
+
+        response = Response.json(
+          {
+            success: false,
+            error: {
+              code,
+              message,
+            },
+          },
+          {
+            status: 429,
+            headers: {
+              "Retry-After": String(reset),
+            },
+          }
+        );
+      } else {
+        response = await next();
+      }
+    } finally {
+      if (failedOnly && response?.status !== 401) {
+        const updatedCounter = await decrementRateLimit(
+          env.DB,
+          key,
+          counter.expires_at
+        );
+
+        if (updatedCounter) {
+          currentCount = updatedCounter.count;
+        }
+      }
+    }
+
     const reset = Math.max(
       0,
       Math.ceil(
@@ -29,37 +89,7 @@ function createRateLimiter({
       )
     );
 
-    const remaining = Math.max(0, limit - counter.count);
-
-    let response;
-
-    if (counter.count > limit) {
-      response = Response.json(
-        {
-          success: false,
-          error: {
-            code,
-            message,
-          },
-        },
-        {
-          status: 429,
-          headers: {
-            "Retry-After": String(reset),
-          },
-        }
-      );
-    } else {
-      response = await next();
-    }
-
-    if (failedOnly && response.status !== 401) {
-      await decrementRateLimit(
-        env.DB,
-        key,
-        counter.expires_at
-      );
-    }
+    const remaining = Math.max(0, limit - currentCount);
 
     const headers = new Headers(response.headers);
 

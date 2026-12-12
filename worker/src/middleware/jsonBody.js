@@ -1,3 +1,5 @@
+import { errorResponse } from "../utils/response.js";
+
 const MAX_BODY_SIZE = 100 * 1024;
 
 export default async function parseJsonBody(request) {
@@ -29,9 +31,11 @@ export default async function parseJsonBody(request) {
       await reader.cancel();
 
       return {
-        error: new Response("Payload Too Large", {
-          status: 413,
-        }),
+        error: errorResponse(
+          413,
+          "PAYLOAD_TOO_LARGE",
+          "Request body exceeds the maximum allowed size."
+        ),
       };
     }
 
@@ -54,9 +58,11 @@ export default async function parseJsonBody(request) {
     return { body };
   } catch {
     return {
-      error: new Response("Invalid JSON body.", {
-        status: 400,
-      }),
+      error: errorResponse(
+        400,
+        "INVALID_JSON",
+        "Invalid JSON body."
+      ),
     };
   }
 }

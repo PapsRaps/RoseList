@@ -13,6 +13,8 @@ import {
 
 import requireAuth from "../middleware/requireAuth.js";
 
+import { errorResponse } from "../utils/response.js";
+
 export default async function authRoutes(context) {
   const { request } = context;
   const url = new URL(request.url);
@@ -62,5 +64,9 @@ if (
   return logout(context);
 }
 
-  return new Response("Not Found", { status: 404 });
+  return errorResponse(
+    404,
+    "NOT_FOUND",
+    "The requested resource could not be found."
+  );
 }

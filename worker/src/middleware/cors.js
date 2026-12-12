@@ -1,10 +1,14 @@
+import { errorResponse } from "../utils/response.js";
+
 export function handleCors(request, allowedOrigins) {
   const origin = request.headers.get("Origin");
 
   if (origin && !allowedOrigins.includes(origin)) {
-    return new Response("Origin not allowed by CORS", {
-      status: 500,
-    });
+    return errorResponse(
+      403,
+      "ORIGIN_NOT_ALLOWED",
+      "Origin not allowed by CORS."
+    );
   }
 
   if (request.method === "OPTIONS") {

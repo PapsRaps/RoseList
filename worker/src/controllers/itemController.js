@@ -608,6 +608,7 @@ export async function reorderItems(context) {
       },
       select: {
         id: true,
+        position: true,
       },
     });
 
@@ -631,14 +632,35 @@ export async function reorderItems(context) {
       );
     }
 
-    if (itemIds.length > 0) {
-      const statements = itemIds.map((itemId, index) =>
-        env.DB.prepare(
-          "UPDATE items SET position = ? WHERE id = ?"
-        ).bind(index, itemId)
+    const existingPositions = new Map(
+      existingItems.map(item => [item.id, item.position])
+    );
+
+    const changedItems = itemIds
+      .map((id, position) => ({ id, position }))
+      .filter(item =>
+        existingPositions.get(item.id) !== item.position
       );
 
-      await env.DB.batch(statements);
+    if (changedItems.length > 0) {
+      await env.DB.prepare(`
+        WITH new_positions AS (
+          SELECT
+            json_extract(value, '$.id') AS id,
+            json_extract(value, '$.position') AS position
+          FROM json_each(?)
+        )
+        UPDATE items
+        SET position = new_positions.position
+        FROM new_positions
+        WHERE items.id = new_positions.id
+          AND items.list_id = ?
+          AND items.deleted = false
+          AND items.position <> new_positions.position
+      `).bind(
+        JSON.stringify(changedItems),
+        listId
+      ).run();
     }
 
     return successResponse({

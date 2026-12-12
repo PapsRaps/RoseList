@@ -28,15 +28,16 @@ export async function incrementRateLimit(db, key) {
 }
 
 export async function decrementRateLimit(db, key, expiresAt) {
-  await db.prepare(`
+  return db.prepare(`
     UPDATE rate_limits
     SET count = MAX(count - 1, 0)
     WHERE key = ?
       AND expires_at = ?
       AND expires_at > ?
+    RETURNING count, expires_at
   `).bind(
     key,
     expiresAt,
     new Date().toISOString()
-  ).run();
+  ).first();
 }
