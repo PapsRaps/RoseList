@@ -129,19 +129,34 @@ const SESSION_REFRESH_INTERVAL_SECONDS = 15 * 60;
 /**
  * Creates a new session record in D1.
  */
-export async function createSession(db, sessionId, sessionData) {
+export async function createSession(
+  db,
+  sessionId,
+  sessionData,
+  expectedPasswordHash
+) {
   const expiresAt = new Date(
     Date.now() + SESSION_TTL_SECONDS * 1000
   ).toISOString();
 
-  await db.prepare(`
+  const result = await db.prepare(`
     INSERT INTO session (sid, sess, expire)
-    VALUES (?, ?, ?)
+    SELECT ?, ?, ?
+    FROM users
+    WHERE id = ?
+      AND deleted = false
+      AND password_hash = ?
   `).bind(
     sessionId,
     JSON.stringify(sessionData),
-    expiresAt
+    expiresAt,
+    sessionData.userId,
+    expectedPasswordHash
   ).run();
+
+  if (result.meta.changes === 0) {
+    return null;
+  }
 
   return expiresAt;
 }
@@ -330,12 +345,13 @@ export async function loadSession(request, env) {
 export async function startSession(
   env,
   userId,
-  { rememberMe = false, secure = false, previousSession = null } = {}
+  {
+    rememberMe = false,
+    secure = false,
+    previousSession = null,
+    expectedPasswordHash,
+  } = {}
 ) {
-  if (previousSession) {
-    await deleteSession(env.DB, previousSession.id);
-  }
-
   const sessionId = crypto.randomUUID();
 
   const data = {
@@ -348,7 +364,20 @@ export async function startSession(
     env.SESSION_SECRET
   );
 
-  await createSession(env.DB, sessionId, data);
+  const expiresAt = await createSession(
+    env.DB,
+    sessionId,
+    data,
+    expectedPasswordHash
+  );
+
+  if (!expiresAt) {
+    return null;
+  }
+
+  if (previousSession) {
+    await deleteSession(env.DB, previousSession.id);
+  }
 
   return {
     id: sessionId,

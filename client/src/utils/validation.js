@@ -2,6 +2,37 @@ const countCharacters = (value) => {
   return [...new Intl.Segmenter().segment(value)].length;
 };
 
+export const validateListName = (value) => {
+  if (typeof value !== 'string') {
+    return 'Please enter a name for your list.';
+  }
+
+  const name = value.trim();
+  const length = countCharacters(name);
+
+  if (length < 1 || length > 50) {
+    return 'Please enter a list name between 1 and 50 characters.';
+  }
+
+  return null;
+};
+
+export const validateListDescription = (value) => {
+  if (value === null || value === undefined) {
+    return null;
+  }
+
+  if (typeof value !== 'string') {
+    return 'Please enter a valid description for your list.';
+  }
+
+  if (countCharacters(value.trim()) > 1000) {
+    return 'Please keep your list description within 1,000 characters.';
+  }
+
+  return null;
+};
+
 export const validateItemName = (value) => {
   if (typeof value !== 'string') {
     return 'Please enter a name for your item.';

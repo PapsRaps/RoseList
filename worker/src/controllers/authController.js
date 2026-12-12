@@ -152,7 +152,16 @@ export async function register(context) {
       rememberMe: false,
       secure,
       previousSession: session,
+      expectedPasswordHash: passwordHash,
     });
+
+    if (!newSession) {
+      return errorResponse(
+        500,
+        "SERVER_ERROR",
+        "Your account was created, but we couldn't sign you in. Please try signing in."
+      );
+    }
 
     return successResponse(
       {
@@ -265,7 +274,16 @@ export async function login(context) {
       rememberMe,
       secure,
       previousSession: session,
+      expectedPasswordHash: user.passwordHash,
     });
+
+    if (!newSession) {
+      return errorResponse(
+        401,
+        "INVALID_CREDENTIALS",
+        "The email or password you entered is incorrect."
+      );
+    }
 
     const { passwordHash, ...safeUser } = user;
 

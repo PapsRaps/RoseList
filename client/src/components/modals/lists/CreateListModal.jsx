@@ -1,8 +1,15 @@
 import { useState, useEffect } from 'react';
+
 import MainModal from '../../common/MainModal';
 import Button from '../../common/Button';
 import Icon from '../../common/Icon';
+
 import './CreateListModal.css';
+
+import {
+  validateListName,
+  validateListDescription,
+} from '../../../utils/validation';
 
 const LIST_TYPES = [
   {
@@ -66,20 +73,19 @@ export default function CreateListModal({
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    const newErrors = {};
     const trimmedName = name.trim();
     const trimmedDescription = description.trim();
 
-    if (!trimmedName) {
-      newErrors.name = { message: 'Please enter a name for your list.' };
-    } else if (trimmedName.length > 100) {
-      newErrors.name = { message: 'Please keep your list name within 100 characters.' };
+    const newErrors = {};
+    const nameError = validateListName(trimmedName);
+    const descriptionError = validateListDescription(trimmedDescription);
+
+    if (nameError) {
+      newErrors.name = { message: nameError };
     }
 
-    if (trimmedDescription.length > 500) {
-      newErrors.description = {
-        message: 'Please keep your list description within 500 characters.',
-      };
+    if (descriptionError) {
+      newErrors.description = { message: descriptionError };
     }
 
     setErrors(newErrors);

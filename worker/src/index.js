@@ -32,7 +32,7 @@ export default {
       const corsResponse = handleCors(request, allowedOrigins);
 
       if (corsResponse) {
-        return applySecurityHeaders(corsResponse);
+        return applySecurityHeaders(corsResponse, request);
       }
 
       // 2. Verify the request origin.
@@ -40,7 +40,7 @@ export default {
 
       if (originError) {
         return applySecurityHeaders(
-          applyCorsHeaders(request, originError, allowedOrigins)
+          applyCorsHeaders(request, originError, allowedOrigins), request
         );
       }
 
@@ -49,7 +49,7 @@ export default {
 
 		if (bodyError) {
 			return applySecurityHeaders(
-				applyCorsHeaders(request, bodyError, allowedOrigins)
+				applyCorsHeaders(request, bodyError, allowedOrigins), request
 			);
 		}
 
@@ -62,7 +62,7 @@ export default {
 
       // 4. Attach CORS and security headers.
       return applySecurityHeaders(
-        applyCorsHeaders(request, response, allowedOrigins)
+        applyCorsHeaders(request, response, allowedOrigins), request
       );
     } catch (error) {
       console.error("Unhandled request error:", error);
@@ -74,7 +74,7 @@ export default {
 		);
 
       return applySecurityHeaders(
-        applyCorsHeaders(request, response, allowedOrigins)
+        applyCorsHeaders(request, response, allowedOrigins), request
       );
     }
   },
@@ -131,22 +131,7 @@ async function handleRequest(request, env, sessionContext, body) {
 		return await listRoutes(context);
 	}
 
-    if (
-      url.pathname === "/api/health/db" &&
-      request.method === "GET"
-    ) {
-      const userCount = await context.prisma.user.count();
-
-      return Response.json({
-        success: true,
-        data: {
-          database: "connected",
-          userCount,
-        },
-      });
-    }
-
-    return errorResponse(
+  return errorResponse(
 		404,
 		"NOT_FOUND",
 		"We couldn't find what you're looking for."

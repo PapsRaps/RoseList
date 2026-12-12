@@ -1,5 +1,10 @@
-
-import { createContext, useCallback, useContext, useState } from 'react';
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useState,
+} from 'react';
 
 import {
     getCurrentUser,
@@ -19,6 +24,8 @@ import { setCachedPreferences } from '../utils/preferenceStorage.js';
 
 import { getErrorMessage } from '../utils/errorMessages.js';
 
+import { useToast } from './ToastContext.jsx';
+
 const AuthContext = createContext(null);
 
 function cacheUserPreferences(user) {
@@ -34,6 +41,19 @@ export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
     const [authError, setAuthError] = useState(null);
+
+    const { showToast } = useToast();
+
+    useEffect(() => {
+        if (!user?.id || !user?.settings) return;
+
+        cacheUserPreferences(user);
+
+        document.documentElement.setAttribute(
+            'data-theme',
+            user.settings.theme
+        );
+    }, [user]);
 
     const checkAuth = useCallback(async () => {
         setIsLoading(true);
@@ -88,56 +108,80 @@ export function AuthProvider({ children }) {
 
     const logout = async () => {
         const response = await logoutUser();
+
         setUser(null);
+
+        showToast(
+            'You have been signed out successfully.',
+            'success'
+        );
+
         return response;
     };
 
     const updateDisplayName = async (displayName) => {
+        const userId = user?.id;
         const response = await updateDisplayNameRequest(displayName);
 
-        setUser((currentUser) => ({
-            ...currentUser,
-            ...response.data.user,
-        }));
+        setUser((currentUser) => {
+            if (!currentUser || currentUser.id !== userId) {
+                return currentUser;
+            }
+
+            return {
+                ...currentUser,
+                ...response.data.user,
+            };
+        });
 
         return response;
     };
 
     const updatePreferences = async (preferences) => {
+        const userId = user?.id;
         const response = await updatePreferencesRequest(preferences);
         const updatedSettings = response.data.settings;
 
         setUser((currentUser) => {
-            const updatedUser = {
+            if (!currentUser || currentUser.id !== userId) {
+                return currentUser;
+            }
+
+            return {
                 ...currentUser,
                 settings: {
                     ...currentUser.settings,
                     ...updatedSettings,
                 },
             };
-
-            cacheUserPreferences(updatedUser);
-
-            return updatedUser;
         });
-
-        document.documentElement.setAttribute(
-            'data-theme',
-            updatedSettings.theme
-        );
 
         return response;
     };
 
     const updatePassword = async (passwordData) => {
         const response = await updatePasswordRequest(passwordData);
+
         setUser(null);
+
+        showToast(
+            'Password changed successfully. Please sign in again.',
+            'success'
+        );
+
         return response;
     };
 
     const deleteAccount = async (currentPassword) => {
         const response = await deleteAccountRequest(currentPassword);
+
         setUser(null);
+
+        showToast(
+            'Your account has been deleted successfully.',
+            'success'
+        );
+
         return response;
     };
 

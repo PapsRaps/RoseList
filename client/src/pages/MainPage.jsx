@@ -17,11 +17,12 @@ import CreateItemModal from '../components/modals/items/CreateItemModal';
 import EditItemModal from '../components/modals/items/EditItemModal';
 import DeleteItemModal from '../components/modals/items/DeleteItemModal';
 
-import Toast from '../components/common/Toast';
 import Sidebar from '../components/sidebar/Sidebar';
 import './MainPage.css';
 
 import { getErrorMessage } from '../utils/errorMessages.js';
+
+import { useToast } from '../contexts/ToastContext.jsx';
 
 export default function MainPage() {
   const {
@@ -50,15 +51,8 @@ export default function MainPage() {
   const [isCreateItemModalOpen, setIsCreateItemModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [deletingItem, setDeletingItem] = useState(null);
-  const [toast, setToast] = useState(null);
-
-  const showToast = (message, type = 'info') => {
-    setToast({
-      id: Date.now(),
-      type,
-      message,
-    });
-  };
+  
+  const { showToast } = useToast();
 
   const handleCreateList = async (listData) => {
     try {
@@ -299,13 +293,6 @@ export default function MainPage() {
         onClose={() => setDeletingItem(null)}
         onConfirm={handleDeleteItemConfirm}
         item={deletingItem}
-      />
-
-      <Toast
-        key={toast?.id}
-        type={toast?.type}
-        message={toast?.message}
-        onClose={() => setToast(null)}
       />
     </>
   );

@@ -282,18 +282,33 @@ export async function updatePassword(context) {
       env.PASSWORD_PEPPER
     );
 
-    await env.DB.batch([
+    const [passwordUpdateResult] = await env.DB.batch([
       env.DB.prepare(`
         UPDATE users
         SET password_hash = ?
         WHERE id = ?
-      `).bind(newPasswordHash, user.id),
+          AND deleted = false
+          AND password_hash = ?
+      `).bind(
+        newPasswordHash,
+        user.id,
+        currentUser.passwordHash
+      ),
 
       env.DB.prepare(`
         DELETE FROM session
         WHERE json_extract(sess, '$.userId') = ?
+          AND changes() = 1
       `).bind(user.id),
     ]);
+
+    if (passwordUpdateResult.meta.changes === 0) {
+      return errorResponse(
+        401,
+        "INVALID_PASSWORD",
+        "Your current password is incorrect."
+      );
+    }
 
     return successResponse(
       {

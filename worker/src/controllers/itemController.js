@@ -608,7 +608,6 @@ export async function reorderItems(context) {
       },
       select: {
         id: true,
-        position: true,
       },
     });
 
@@ -632,17 +631,11 @@ export async function reorderItems(context) {
       );
     }
 
-    const existingPositions = new Map(
-      existingItems.map(item => [item.id, item.position])
+    const newPositions = itemIds.map(
+      (id, position) => ({ id, position })
     );
 
-    const changedItems = itemIds
-      .map((id, position) => ({ id, position }))
-      .filter(item =>
-        existingPositions.get(item.id) !== item.position
-      );
-
-    if (changedItems.length > 0) {
+    if (newPositions.length > 0) {
       await env.DB.prepare(`
         WITH new_positions AS (
           SELECT
@@ -658,7 +651,7 @@ export async function reorderItems(context) {
           AND items.deleted = false
           AND items.position <> new_positions.position
       `).bind(
-        JSON.stringify(changedItems),
+        JSON.stringify(newPositions),
         listId
       ).run();
     }
